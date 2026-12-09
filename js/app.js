@@ -285,6 +285,26 @@
       <circle cx="${kx}" cy="78" r="12" fill="#fbf9f4" stroke="#14120f" stroke-width="4.5"/>
     </svg>`;
   }
+  /* project cards: a soft light in the card's line color follows the pointer or finger, plus a slight tilt on desktop */
+  function bindCardLight() {
+    const tilt = matchMedia("(hover: hover)").matches && !reduced;
+    $$("#featured .proj").forEach((card) => {
+      const move = (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.style.setProperty("--px", (px * 100).toFixed(1) + "%");
+        card.style.setProperty("--py", (py * 100).toFixed(1) + "%");
+        card.classList.add("lit");
+        if (tilt && e.pointerType === "mouse") card.style.transform = `perspective(900px) rotateX(${((0.5 - py) * 6).toFixed(2)}deg) rotateY(${((px - 0.5) * 8).toFixed(2)}deg)`;
+      };
+      const off = () => { card.classList.remove("lit"); card.style.transform = ""; };
+      card.addEventListener("pointermove", move);
+      card.addEventListener("pointerdown", move);
+      card.addEventListener("pointerleave", off);
+      card.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") setTimeout(off, 450); });
+      card.addEventListener("pointercancel", off);
+    });
+  }
   function renderProjects() {
     const F = C.projects.featured;
     $("#featured").innerHTML = F.map((p, i) => {
@@ -299,6 +319,7 @@
         p.code ? `<a class="btn-s" href="${esc(p.code)}" target="_blank" rel="noopener">${esc(ui("projects.code"))}</a>` : ""
       ].join("");
       return `<article class="proj" style="--c:${color}" data-i="${i}">
+        <div class="p-bar" dir="ltr"><span class="dot"></span><span>feature/${esc(p.id)}</span><span class="merged">merged ✓</span></div>
         <div class="p-media">${media}${play}</div>
         <div class="p-body">
           <div class="p-top"><i class="bullet" style="--c:${color}">${esc(Array.from(t(p.name))[0].toUpperCase())}</i><h3>${rich(t(p.name))}</h3>${p.stars ? `<span class="p-stars">★ ${p.stars}</span>` : ""}</div>
@@ -318,6 +339,7 @@
     $$("#featured a").forEach((a) => a.addEventListener("click", () => unlock("curious")));
     const vio = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting && !reduced) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: 0.4 });
     $$("#featured video").forEach((v) => vio.observe(v));
+    bindCardLight();
     $("#featDots").innerHTML = F.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("");
 
     $("#moreList").innerHTML = C.projects.more.map((m) => `<li>
@@ -861,6 +883,19 @@ ${P("}")}`;
     $("#lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") closeVideo(); });
     $("#shareBtn").onclick = shareLink;
     $("#year").textContent = new Date().getFullYear();
+
+    const glow = $("#cursorGlow");
+    if (glow && matchMedia("(hover: hover)").matches) {
+      addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        glow.style.opacity = 1;
+        glow.style.left = e.clientX + "px"; glow.style.top = e.clientY + "px";
+        glow.classList.toggle("big", !!e.target.closest("a, button, .tag, .proj, .stop"));
+      }, { passive: true });
+      addEventListener("pointerdown", () => glow.classList.add("down"));
+      addEventListener("pointerup", () => glow.classList.remove("down"));
+      document.documentElement.addEventListener("pointerleave", () => (glow.style.opacity = 0));
+    }
 
     const konami = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
     let kpos = 0;
