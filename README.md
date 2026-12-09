@@ -1,38 +1,52 @@
-# git log --author=shulamit
+# שולמית פרידמן · המסלול
 
-The career as a metro map: every commit is a station, every branch is a line, and the contact section is a merge conflict you resolve.
+קורות חיים בשפה של תחבורה ציבורית: שלט תחנה עם לוח יציאות, חלון רכבת בתלת-ממד, מסלול שבו העבודה בצד אחד והלימודים וההוראה בצד השני, ורכבת שנוסעת יחד עם הגלילה. הסיום הוא merge conflict שפותרים כדי להגיע לפרטי הקשר.
 
-## Links per language
-- Hebrew: `.../?lang=he`
-- English: `.../?lang=en`
-- No parameter → the browser's language decides.
+## קישור לפי שפה
+- עברית: `.../?lang=he`
+- אנגלית: `.../?lang=en`
+- בלי פרמטר: הדפדפן מחליט לפי השפה שלו.
 
-## Updating (only `js/content.js`)
-| What | Where |
+## עדכון תוכן (רק `js/content.js`)
+| מה | איפה |
 |---|---|
-| New job or course | a new object at the **top** of `commits` (`lane`: 0 work, 1 learning, 2 freelance, 3 teaching) |
-| New project | a new object at the **top** of `projects`, image in `assets/projects/` (`star: true` = a wide card) |
-| New skill | in the matching group under `skills` |
-| LinkedIn / CV | `links.linkedin`, `links.cv` — a card appears automatically |
-| Interface text | `ui.he` / `ui.en` |
+| עבודה, קורס או הוראה חדשים | אובייקט חדש **בראש** `route`. `side`: `"work"` או `"learn"`. `line`: `main` (עבודה), `free` (פרילנס), `learn` (לימודים), `teach` (הוראה). `year`: מספר, או `"now"` |
+| הסתרת "HEAD" מהתפקיד הקודם | להעביר את `head: true` לתפקיד החדש |
+| פרויקט מרכזי | אובייקט ב-`projects.featured`. תמונה ב-`assets/projects/`. בלי תמונה נוצר איור קווים אוטומטי |
+| וידאו לפרויקט | `video:` קובץ מקומי (`assets/projects/x.mp4`), או קישור YouTube, Google Drive או Vimeo. מופיע כפתור "וידאו" שפותח נגן |
+| פרויקט קטן | שורה ב-`projects.more` |
+| מיומנות | בקבוצה המתאימה ב-`skills`. אפשר גם להוסיף קבוצה חדשה עם `key`, `color` ו-`items`, ואז שם לקבוצה ב-`ui.*.toolbox.groups` |
+| קורות חיים PDF | `links.cv.he` / `links.cv.en`: כרטיס מופיע אוטומטית |
+| טקסטים בממשק | `ui.he` / `ui.en` |
 
-The metro map, the graph, the counters, `package.json` and the terminal are all built automatically from the content.
+את המסלול, הקווים, `package.json`, שדה התגיות, הטרמינל וכרטיס איש הקשר (vCard) האתר בונה לבד מהתוכן.
 
-## Running locally
+טיפ לעברית: מונחים באנגלית בתוך משפט עברי מבודדים אוטומטית, כך שהנקודות והפסיקים לא קופצים. כדאי לכתוב אותם רגיל, בלי סימנים מיוחדים.
+
+## הרצה מקומית
 ```
 python -m http.server 8765
 ```
-Then open http://localhost:8765/?lang=he
+ואז לפתוח http://localhost:8765/?lang=he
 
-## Publishing to GitHub Pages
-Upload the contents of the `git-portfolio` folder to a repo → Settings → Pages → Deploy from branch. No build step.
+## פרסום ב-GitHub Pages
+להעלות את תוכן התיקייה לריפו, ואז Settings → Pages → Deploy from branch. אין שלב build.
 
-## Background video
-Source in `video/` (Remotion). From inside `video/` run `npm install` once, then render:
+## חלקים חיים
+- `js/window3d.js`: הנוף מחלון הרכבת (Three.js מ-CDN). אם אין WebGL, או שהמשתמש ביקש פחות תנועה, מוצג במקומו הווידאו `assets/bg-loop.*`.
+- `assets/lottie/`: רמזור בלוח היציאות, חותמת על כרטיסיות, ואנימציית ה-merge.
+- `video/`: מקור הווידאו ברקע (Remotion). מתוך `video/` מריצים פעם אחת `npm install`, ואחר כך:
 ```
 npx remotion render src/index.ts BgLoop ../assets/bg-loop.mp4 --codec=h264 --crf=28 --muted
 npx remotion render src/index.ts BgLoop ../assets/bg-loop.webm --codec=vp9 --crf=38 --muted
 ```
 
-## Easter eggs (spoilers)
-`Ctrl+K` or `` ` `` terminal · `sudo hire-shulamit` · `kommit` · `matrix` · `git blame` · Konami code ↑↑↓↓←→←→BA · 8 achievements
+## במובייל
+- ניווט תחתון באזור האגודל.
+- המסלול בעמודה אחת, עם סינון עבודה/לימודים שנשאר צמוד למעלה. פרטים נוספים נפתחים בכפתור "פרטים".
+- הפרויקטים בקרוסלה שמחליקים, כרטיס אחרי כרטיס.
+- הטרמינל והכרטיסיות נפתחים כגיליון מלמטה.
+- כרטיס WhatsApp ושמירה באנשי קשר.
+
+## ביצי פסחא (ספוילר)
+`Ctrl+K` או `` ` ``: טרמינל · `sudo hire-shulamit` · `kommit` · `matrix` · `git blame` · קוד Konami ↑↑↓↓←→←→BA · 8 כרטיסיות לאסוף
