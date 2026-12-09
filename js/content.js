@@ -274,7 +274,7 @@ window.PORTFOLIO = {
       toolbox: { title: "ארגז הכלים", sub: "בחרו קבוצה כדי לסנן. געו בתגית כדי להגדיל אותה.", all: "הכל",
         groups: { languages: "שפות", frontend: "צד לקוח", backend: "צד שרת", ai: "AI", data: "נתונים", tools: "כלים", core: "יסודות" } },
       merge: { title: "בואו נעשה merge", sub: "יש קונפליקט בצוות שלכם. רק פתרון אחד מתקמפל.", current: "Accept Current", incoming: "Accept Incoming", both: "Accept Both",
-        currentNope: "בטוחים? ה-build עדיין אדום.", bothNope: "TypeError: Cannot hire undefined — נסו את Incoming", resolved: "הקונפליקט נפתר. כך מגיעים אליי:", saveContact: "שמירה באנשי קשר" },
+        currentNope: "בטוחים? ה-build עדיין אדום.", bothNope: "TypeError: Cannot hire undefined — נסו את Incoming", resolved: "הקונפליקט נפתר. כך מגיעים אליי:", saveContact: "שמירה באנשי קשר", whatsapp: "שליחת הודעה" },
       copy: "העתקה", copied: "הועתק", share: "שיתוף", shared: "הקישור הועתק",
       terminalHint: "טרמינל: Ctrl+K", achievements: "כרטיסיות", unlocked: "כרטיסייה חדשה",
       footer: "נבנה כמו מפת קווים: בלי cookies, עם כמה easter eggs.", skip: "דילוג", close: "סגירה"
@@ -291,7 +291,7 @@ window.PORTFOLIO = {
       toolbox: { title: "Toolbox", sub: "Pick a group to filter. Touch a tag to zoom in.", all: "All",
         groups: { languages: "Languages", frontend: "Front end", backend: "Back end", ai: "AI", data: "Data", tools: "Tools", core: "Core" } },
       merge: { title: "Let's merge", sub: "Your team has a conflict. Only one resolution compiles.", current: "Accept Current", incoming: "Accept Incoming", both: "Accept Both",
-        currentNope: "Sure? The build is still red.", bothNope: "TypeError: Cannot hire undefined — try Incoming", resolved: "Conflict resolved. Here's how to reach me:", saveContact: "Save contact" },
+        currentNope: "Sure? The build is still red.", bothNope: "TypeError: Cannot hire undefined — try Incoming", resolved: "Conflict resolved. Here's how to reach me:", saveContact: "Save contact", whatsapp: "Send a message" },
       copy: "Copy", copied: "Copied", share: "Share", shared: "Link copied",
       terminalHint: "Terminal: Ctrl+K", achievements: "Tickets", unlocked: "New ticket",
       footer: "Built like a transit map: no cookies, a few easter eggs.", skip: "Skip", close: "Close"

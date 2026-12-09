@@ -203,7 +203,7 @@
     const card = ({ c, i }) => {
       const body = (c.body[lang] || []).map((b) => `<dt>${rich(b.k)}</dt><dd>${rich(b.v)}</dd>`).join("");
       const org = c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${rich(t(c.org))}</a>` : rich(t(c.org));
-      return `<article class="stop${body ? " has-body" : ""}" style="--c:${LINE[c.line]}" data-i="${i}" data-side="${c.side}">
+      return `<article class="stop${body ? " has-body" : ""}" style="--c:${LINE[c.line]}" data-i="${i}" data-side="${c.side}" data-label="${esc(ui(c.side === "learn" ? "route.learn" : "route.work"))}">
         <div class="stop-meta"><bdi class="hash">${stopHash(c)}</bdi><bdi class="scope">${esc(c.kind)}(${esc(c.scope)})</bdi>${c.head ? '<bdi class="head">HEAD</bdi>' : ""}${c.tag ? `<bdi class="grade">${esc(c.tag)}</bdi>` : ""}</div>
         <h3>${rich(t(c.title))}</h3>
         <p class="stop-org">${org} · ${rich(t(c.date))}</p>
@@ -517,6 +517,7 @@ ${P("}")}`;
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg>',
     branch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3-11 6.5"/></svg>',
     code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 5-5 7 5 7M16 5l5 7-5 7M13.5 4l-3 16"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5 5.3 16A8 8 0 1 1 8 18.7z"/><path d="M9 10h6M9 13h4"/></svg>',
     card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg>',
     doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>'
   };
@@ -525,6 +526,7 @@ ${P("}")}`;
     const cards = [
       { ic: "mail", k: "email", v: L.email, href: `mailto:${L.email}`, copy: L.email, c: "#6fe3a1", ltr: true },
       { ic: "phone", k: "phone", v: L.phone, href: `tel:${L.phoneIntl || L.phone}`, copy: L.phone, c: "#9ec5ff", ltr: true },
+      { ic: "chat", k: "whatsapp", v: ui("merge.whatsapp"), href: `https://wa.me/${(L.phoneIntl || "").replace(/\D/g, "")}`, c: "#6fe3a1" },
       { ic: "branch", k: "github", v: "@" + L.githubHandle, href: L.github, c: "#c3a6ff", ltr: true },
       L.leetcode && { ic: "code", k: "leetcode", v: "@" + L.leetcode.replace(/\/+$/, "").split("/").pop(), href: L.leetcode, c: "#ffd27a", ltr: true },
       t(L.cv) && { ic: "doc", k: "cv", v: "PDF", href: t(L.cv), c: "#ff9e8a", ltr: true },
