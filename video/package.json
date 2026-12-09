@@ -1,0 +1,1 @@
+{"name":"bg-video","version":"1.0.0","private":true,"scripts":{"render":"remotion render src/index.ts BgLoop out/bg.mp4"},"dependencies":{"@remotion/cli":"^4.0.549","@types/react":"^19.3.3","react":"^19.3.1","react-dom":"^19.3.1","remotion":"^4.0.549","typescript":"^7.0.2"}}

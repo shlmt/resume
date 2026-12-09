@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shulamit Friedman — git log</title>
+  <meta name="description" content="Shulamit Friedman — Full Stack & AI Developer. A portfolio you can git log, checkout and merge." />
+  <meta property="og:title" content="Shulamit Friedman — git log --author=shulamit" />
+  <meta property="og:description" content="Full Stack & AI Developer. Scroll through a career that's a living git graph — then resolve the merge conflict." />
+  <meta property="og:image" content="assets/bg-poster.jpg" />
+  <meta name="theme-color" content="#f2eee5" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2306070c'/><path d='M10 6v20M10 12c0 6 12 4 12 10' stroke='%237CFFB2' stroke-width='3' fill='none' stroke-linecap='round'/><circle cx='10' cy='8' r='3' fill='%237CFFB2'/><circle cx='22' cy='23' r='3' fill='%23FF6B9A'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- boot sequence -->
+  <div id="boot" aria-hidden="true">
+    <pre id="bootText" dir="ltr"></pre>
+    <button id="bootSkip" class="mono"></button>
+  </div>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="cursorGlow" aria-hidden="true"></div>
+  <div id="progress" aria-hidden="true"><span></span></div>
+
+  <header id="topbar">
+    <a href="#hero" class="brand mono" dir="ltr"><span class="dim">~/</span>shulamit <span class="branch-pill">⎇ main</span></a>
+    <nav id="nav" class="mono">
+      <a href="#log" data-i18n="nav.log"></a>
+      <a href="#branches" data-i18n="nav.branches"></a>
+      <a href="#deps" data-i18n="nav.deps"></a>
+      <a href="#merge" data-i18n="nav.merge" class="nav-cta"></a>
+    </nav>
+    <div class="top-actions">
+      <button id="achvBtn" class="icon-btn mono" title="Achievements"><span>🏆</span><b id="achvCount">0</b></button>
+      <button id="termBtn" class="icon-btn mono" title="Terminal (Ctrl+K)">&gt;_</button>
+      <div id="lang" class="lang mono" role="group" aria-label="Language">
+        <button data-lang="he">עב</button><button data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="hero">
+      <div class="hero-top mono">
+        <span dir="ltr">git log --graph --author=shulamit</span>
+        <span id="heroLines" class="line-badges"></span>
+      </div>
+      <h1 id="heroName"><span class="n1"></span><span class="n2"></span></h1>
+      <div class="hero-mid">
+        <p class="role" id="heroRole"></p>
+        <div class="hero-side">
+          <p class="tagline" id="heroTagline"></p>
+          <a href="#log" class="ride"><span class="train" aria-hidden="true"></span><span data-i18n="ctaLog"></span></a>
+        </div>
+      </div>
+      <div class="map-wrap"><svg id="heroMap" role="img" aria-label="career map"></svg></div>
+    </section>
+
+    <!-- GIT LOG GRAPH -->
+    <section id="log" class="section">
+      <div class="sec-head">
+        <h2 class="mono" dir="ltr" data-i18n="logTitle"></h2>
+        <p data-i18n="logSub"></p>
+      </div>
+      <div class="about-row">
+        <div class="about-file">
+          <div class="file-tab mono" dir="ltr">📄 <span data-i18n="about"></span></div>
+          <p id="aboutText"></p>
+        </div>
+        <div class="status-card screen mono" dir="ltr">
+          <div class="win-bar"><i></i><i></i><i></i><span>zsh — shulamit</span></div>
+          <pre id="gitStatus"></pre>
+        </div>
+      </div>
+      <div id="graph">
+        <svg id="graphSvg" aria-hidden="true"></svg>
+        <ol id="commits"></ol>
+      </div>
+    </section>
+
+    <!-- BRANCHES / PROJECTS -->
+    <section id="branches" class="section">
+      <div class="sec-head">
+        <h2 class="mono" dir="ltr" data-i18n="branchesTitle"></h2>
+        <p data-i18n="branchesSub"></p>
+      </div>
+      <div id="projects"></div>
+    </section>
+
+    <!-- DEPENDENCIES -->
+    <section id="deps" class="section">
+      <div class="sec-head">
+        <h2 class="mono" dir="ltr" data-i18n="depsTitle"></h2>
+        <p data-i18n="depsSub"></p>
+      </div>
+      <div class="deps-wrap">
+        <div class="code-win screen mono" dir="ltr">
+          <div class="win-bar"><i></i><i></i><i></i><span>package.json</span></div>
+          <pre id="pkg"></pre>
+        </div>
+        <div class="code-win screen mono term-out" dir="ltr">
+          <div class="win-bar"><i></i><i></i><i></i><span>npm install shulamit</span></div>
+          <pre id="npmOut"></pre>
+        </div>
+      </div>
+      <div id="skillCloud"></div>
+    </section>
+
+  </main>
+  <div id="night">
+    <video id="bgVideo" muted loop playsinline preload="none" poster="assets/bg-poster.jpg">
+      <source src="assets/bg-loop.webm" type="video/webm" />
+      <source src="assets/bg-loop.mp4" type="video/mp4" />
+    </video>
+    <!-- MERGE CONFLICT / CONTACT -->
+    <section id="merge" class="section">
+      <div class="sec-head">
+        <h2 class="mono conflict-title" dir="ltr" data-i18n="mergeTitle"></h2>
+        <p data-i18n="mergeSub"></p>
+      </div>
+      <div id="conflict" class="code-win screen mono" dir="ltr">
+        <div class="win-bar"><i></i><i></i><i></i><span>team.js — MERGING</span></div>
+        <div class="conflict-actions">
+          <button data-act="current" data-i18n="acceptCurrent"></button> |
+          <button data-act="incoming" class="hot" data-i18n="acceptIncoming"></button> |
+          <button data-act="both" data-i18n="acceptBoth"></button>
+        </div>
+        <pre id="conflictCode"></pre>
+        <p id="conflictMsg" class="conflict-msg"></p>
+      </div>
+      <div id="contact" hidden>
+        <p class="resolved" data-i18n="resolved"></p>
+        <div id="contactCards"></div>
+      </div>
+    </section>
+
+  <footer class="mono">
+    <p data-i18n="footer"></p>
+    <p class="dim" dir="ltr">© <span id="year"></span> Shulamit Friedman · <button id="shareBtn" class="link-btn" data-i18n="share"></button> · <span data-i18n="terminalHint"></span></p>
+  </footer>
+  </div>
+
+  <!-- terminal -->
+  <div id="terminal" hidden>
+    <div class="term-box screen mono" dir="ltr">
+      <div class="win-bar"><i></i><i></i><i></i><span>shulamit@portfolio: ~</span><button id="termClose">✕</button></div>
+      <div id="termOut"></div>
+      <label class="term-line"><span class="prompt">➜ <b>~</b></span><input id="termIn" autocomplete="off" spellcheck="false" /></label>
+    </div>
+  </div>
+
+  <!-- achievements panel -->
+  <div id="achvPanel" hidden><div class="achv-box"><h3 data-i18n="achievements"></h3><ul id="achvList"></ul></div></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
