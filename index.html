@@ -2,165 +2,204 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Shulamit Friedman — git log</title>
-  <meta name="description" content="Shulamit Friedman — Full Stack & AI Developer. A portfolio you can git log, checkout and merge." />
-  <meta property="og:title" content="Shulamit Friedman — git log --author=shulamit" />
-  <meta property="og:description" content="Full Stack & AI Developer. Scroll through a career that's a living git graph — then resolve the merge conflict." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Shulamit Friedman</title>
+  <meta name="description" content="Shulamit Friedman — Full Stack & AI Developer. A portfolio built like a transit map." />
+  <meta property="og:title" content="Shulamit Friedman — Full Stack & AI Developer" />
+  <meta property="og:description" content="A portfolio built like a transit map: ride the route, explore the branches, resolve the merge conflict." />
   <meta property="og:image" content="assets/bg-poster.jpg" />
-  <meta name="theme-color" content="#f2eee5" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2306070c'/><path d='M10 6v20M10 12c0 6 12 4 12 10' stroke='%237CFFB2' stroke-width='3' fill='none' stroke-linecap='round'/><circle cx='10' cy='8' r='3' fill='%237CFFB2'/><circle cx='22' cy='23' r='3' fill='%23FF6B9A'/></svg>" />
+  <meta name="theme-color" content="#f3efe6" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314120f'/><path d='M9 6v20' stroke='%23d9402b' stroke-width='4' stroke-linecap='round'/><path d='M9 13h8l6 6' stroke='%232257d6' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='9' cy='13' r='3.4' fill='%23f3efe6' stroke='%2314120f' stroke-width='1.6'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- boot sequence -->
+  <!-- boot -->
   <div id="boot" aria-hidden="true">
     <pre id="bootText" dir="ltr"></pre>
-    <button id="bootSkip" class="mono"></button>
+    <button id="bootSkip" class="mono" data-i18n="skip"></button>
   </div>
 
-  <canvas id="fx" aria-hidden="true"></canvas>
-  <div id="cursorGlow" aria-hidden="true"></div>
-  <div id="progress" aria-hidden="true"><span></span></div>
-
   <header id="topbar">
-    <a href="#hero" class="brand mono" dir="ltr"><span class="dim">~/</span>shulamit <span class="branch-pill">⎇ main</span></a>
-    <nav id="nav" class="mono">
-      <a href="#log" data-i18n="nav.log"></a>
-      <a href="#branches" data-i18n="nav.branches"></a>
-      <a href="#deps" data-i18n="nav.deps"></a>
-      <a href="#merge" data-i18n="nav.merge" class="nav-cta"></a>
+    <a href="#hero" class="brand"><span class="bullet" style="--c:var(--l-main)">S</span><span id="brandName"></span></a>
+    <nav id="nav" aria-label="sections">
+      <ol class="stops">
+        <li><a href="#route" data-i18n="nav.route"></a></li>
+        <li><a href="#projects" data-i18n="nav.projects"></a></li>
+        <li><a href="#toolbox" data-i18n="nav.toolbox"></a></li>
+        <li><a href="#merge" data-i18n="nav.merge"></a></li>
+      </ol>
     </nav>
     <div class="top-actions">
-      <button id="achvBtn" class="icon-btn mono" title="Achievements"><span>🏆</span><b id="achvCount">0</b></button>
-      <button id="termBtn" class="icon-btn mono" title="Terminal (Ctrl+K)">&gt;_</button>
-      <div id="lang" class="lang mono" role="group" aria-label="Language">
-        <button data-lang="he">עב</button><button data-lang="en">EN</button>
-      </div>
+      <button id="achvBtn" class="tbtn" aria-label="Tickets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 5v14" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/></svg><b id="achvCount" class="mono">0</b></button>
+      <button id="termBtn" class="tbtn mono" aria-label="Terminal">&gt;_</button>
+      <div id="lang" class="lang" role="group" aria-label="Language"><button data-lang="he">עב</button><button data-lang="en">EN</button></div>
     </div>
   </header>
 
   <main>
-    <!-- HERO -->
+    <!-- HERO: the platform -->
     <section id="hero">
-      <div class="hero-top mono">
-        <span dir="ltr">git log --graph --author=shulamit</span>
-        <span id="heroLines" class="line-badges"></span>
-      </div>
-      <h1 id="heroName"><span class="n1"></span><span class="n2"></span></h1>
-      <div class="hero-mid">
-        <p class="role" id="heroRole"></p>
-        <div class="hero-side">
-          <p class="tagline" id="heroTagline"></p>
-          <a href="#log" class="ride"><span class="train" aria-hidden="true"></span><span data-i18n="ctaLog"></span></a>
+      <div class="hero-main">
+        <div class="route-label"><span class="bullets" id="heroBullets"></span><span class="mono" data-i18n="line"></span></div>
+        <div class="plate">
+          <h1><span id="plateName"></span><span id="plateAlt" class="plate-alt"></span></h1>
+          <div class="plate-stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </div>
+        <div class="board" aria-live="polite">
+          <div class="board-head mono"><span data-i18n="board.dest"></span><span data-i18n="board.platform"></span><span data-i18n="board.status"></span></div>
+          <div class="board-row">
+            <div class="flaps" id="flaps"></div>
+            <div class="board-plat"><span class="bullet" id="boardPlat" style="--c:var(--l-main)">M</span></div>
+            <div class="board-status"><span class="signal" id="signal" aria-hidden="true"></span><span id="boardStatus"></span></div>
+          </div>
+        </div>
+        <p class="tagline" id="tagline"></p>
+        <a href="#route" class="ride"><span class="ride-train" id="rideTrain" aria-hidden="true"><svg viewBox="0 0 66 22"><g class="cars"><rect x="2" y="4" width="18" height="12" rx="3"/><rect x="23" y="4" width="18" height="12" rx="3"/><path d="M44 4h12c4 0 8 4 8 8v1c0 1.7-1.3 3-3 3H44z"/></g><g class="wins"><rect x="6" y="7" width="4" height="4" rx="1"/><rect x="12" y="7" width="4" height="4" rx="1"/><rect x="27" y="7" width="4" height="4" rx="1"/><rect x="33" y="7" width="4" height="4" rx="1"/><rect x="48" y="7" width="6" height="4" rx="1"/></g><path class="rail" d="M0 20h66"/></svg></span><span data-i18n="ride"></span><span class="arrow" aria-hidden="true">↓</span></a>
       </div>
-      <div class="map-wrap"><svg id="heroMap" role="img" aria-label="career map"></svg></div>
+      <figure class="window" data-train-window>
+        <video id="windowVideo" autoplay muted loop playsinline preload="metadata" poster="assets/bg-poster.jpg">
+          <source src="assets/bg-loop.webm" type="video/webm" />
+          <source src="assets/bg-loop.mp4" type="video/mp4" />
+        </video>
+        <figcaption class="mono" data-i18n="window"></figcaption>
+      </figure>
     </section>
 
-    <!-- GIT LOG GRAPH -->
-    <section id="log" class="section">
-      <div class="sec-head">
-        <h2 class="mono" dir="ltr" data-i18n="logTitle"></h2>
-        <p data-i18n="logSub"></p>
+    <!-- ROUTE: work / learning map -->
+    <section id="route" class="section">
+      <header class="sign">
+        <span class="bullets" aria-hidden="true"><i class="bullet" style="--c:var(--l-main)">M</i><i class="bullet" style="--c:var(--l-free)">F</i><i class="bullet" style="--c:var(--l-learn)">L</i><i class="bullet" style="--c:var(--l-teach)">T</i></span>
+        <h2 data-i18n="route.title"></h2>
+        <span class="sign-cmd mono" dir="ltr">git log --graph</span>
+        <span class="sign-arrow" aria-hidden="true">↓</span>
+      </header>
+      <p class="sec-sub" data-i18n="route.sub"></p>
+      <p class="lead" id="about"></p>
+      <div class="seg" id="routeFilter" role="group">
+        <button data-f="all" class="on" data-i18n="route.all"></button>
+        <button data-f="work" data-i18n="route.work"></button>
+        <button data-f="learn" data-i18n="route.learn"></button>
       </div>
-      <div class="about-row">
-        <div class="about-file">
-          <div class="file-tab mono" dir="ltr">📄 <span data-i18n="about"></span></div>
-          <p id="aboutText"></p>
+      <div id="timeline">
+        <div class="tl-heads">
+          <div class="tl-head" data-side="work"><span class="bullets"><i class="bullet" style="--c:var(--l-main)">M</i><i class="bullet" style="--c:var(--l-free)">F</i></span><b data-i18n="route.work"></b></div>
+          <div></div>
+          <div class="tl-head" data-side="learn"><span class="bullets"><i class="bullet" style="--c:var(--l-learn)">L</i><i class="bullet" style="--c:var(--l-teach)">T</i></span><b data-i18n="route.learn"></b></div>
         </div>
-        <div class="status-card screen mono" dir="ltr">
-          <div class="win-bar"><i></i><i></i><i></i><span>zsh — shulamit</span></div>
-          <pre id="gitStatus"></pre>
-        </div>
-      </div>
-      <div id="graph">
-        <svg id="graphSvg" aria-hidden="true"></svg>
-        <ol id="commits"></ol>
+        <svg id="tlSvg" aria-hidden="true"></svg>
+        <div id="tlRows"></div>
       </div>
     </section>
 
-    <!-- BRANCHES / PROJECTS -->
-    <section id="branches" class="section">
-      <div class="sec-head">
-        <h2 class="mono" dir="ltr" data-i18n="branchesTitle"></h2>
-        <p data-i18n="branchesSub"></p>
-      </div>
-      <div id="projects"></div>
+    <!-- PROJECTS -->
+    <section id="projects" class="section">
+      <header class="sign">
+        <span class="bullets" aria-hidden="true"><i class="bullet" style="--c:var(--l-free)">P</i></span>
+        <h2 data-i18n="projects.title"></h2>
+        <span class="sign-cmd mono" dir="ltr">git branch -a</span>
+        <span class="sign-arrow" aria-hidden="true">↓</span>
+      </header>
+      <p class="sec-sub" data-i18n="projects.sub"></p>
+      <div id="featured"></div>
+      <div class="carousel-dots" id="featDots" aria-hidden="true"></div>
+      <h3 class="more-title mono"><span dir="ltr">remotes/origin/*</span> · <span data-i18n="projects.more"></span></h3>
+      <ul id="moreList"></ul>
+      <a class="all-repos" id="allRepos" target="_blank" rel="noopener"><span data-i18n="projects.all"></span> <span aria-hidden="true">↗</span></a>
     </section>
 
-    <!-- DEPENDENCIES -->
-    <section id="deps" class="section">
-      <div class="sec-head">
-        <h2 class="mono" dir="ltr" data-i18n="depsTitle"></h2>
-        <p data-i18n="depsSub"></p>
-      </div>
-      <div class="deps-wrap">
-        <div class="code-win screen mono" dir="ltr">
-          <div class="win-bar"><i></i><i></i><i></i><span>package.json</span></div>
-          <pre id="pkg"></pre>
+    <!-- TOOLBOX -->
+    <section id="toolbox" class="section">
+      <header class="sign">
+        <span class="bullets" aria-hidden="true"><i class="bullet" style="--c:var(--l-pink)">K</i></span>
+        <h2 data-i18n="toolbox.title"></h2>
+        <span class="sign-cmd mono" dir="ltr">cat package.json</span>
+        <span class="sign-arrow" aria-hidden="true">↓</span>
+      </header>
+      <p class="sec-sub" data-i18n="toolbox.sub"></p>
+      <div class="tb-wrap">
+        <div class="screen pkg" dir="ltr">
+          <div class="screen-bar mono">package.json</div>
+          <pre id="pkg" class="mono"></pre>
         </div>
-        <div class="code-win screen mono term-out" dir="ltr">
-          <div class="win-bar"><i></i><i></i><i></i><span>npm install shulamit</span></div>
-          <pre id="npmOut"></pre>
+        <div class="field-wrap">
+          <div class="seg seg-scroll" id="groupTabs" role="group"></div>
+          <div id="field" role="list"></div>
         </div>
       </div>
-      <div id="skillCloud"></div>
     </section>
-
   </main>
+
+  <!-- the night: merge + contact -->
   <div id="night">
-    <video id="bgVideo" muted loop playsinline preload="none" poster="assets/bg-poster.jpg">
+    <video id="nightVideo" muted loop playsinline preload="none" poster="assets/bg-poster.jpg">
       <source src="assets/bg-loop.webm" type="video/webm" />
       <source src="assets/bg-loop.mp4" type="video/mp4" />
     </video>
-    <!-- MERGE CONFLICT / CONTACT -->
     <section id="merge" class="section">
-      <div class="sec-head">
-        <h2 class="mono conflict-title" dir="ltr" data-i18n="mergeTitle"></h2>
-        <p data-i18n="mergeSub"></p>
-      </div>
-      <div id="conflict" class="code-win screen mono" dir="ltr">
-        <div class="win-bar"><i></i><i></i><i></i><span>team.js — MERGING</span></div>
+      <header class="sign sign-night">
+        <span class="bullets" aria-hidden="true"><i class="bullet" style="--c:var(--l-main)">M</i></span>
+        <h2 data-i18n="merge.title"></h2>
+        <span class="sign-cmd mono" dir="ltr">git merge shulamit</span>
+        <span class="sign-arrow" aria-hidden="true">↓</span>
+      </header>
+      <p class="sec-sub" data-i18n="merge.sub"></p>
+      <div id="conflict" class="screen" dir="ltr">
+        <div class="screen-bar mono">team.js <span class="merging">MERGING</span></div>
         <div class="conflict-actions">
-          <button data-act="current" data-i18n="acceptCurrent"></button> |
-          <button data-act="incoming" class="hot" data-i18n="acceptIncoming"></button> |
-          <button data-act="both" data-i18n="acceptBoth"></button>
+          <button data-act="current" data-i18n="merge.current"></button>
+          <button data-act="incoming" class="hot" data-i18n="merge.incoming"></button>
+          <button data-act="both" data-i18n="merge.both"></button>
         </div>
-        <pre id="conflictCode"></pre>
-        <p id="conflictMsg" class="conflict-msg"></p>
+        <pre id="conflictCode" class="mono"></pre>
+        <p id="conflictMsg" class="conflict-msg mono"></p>
       </div>
+      <div id="mergeAnim" aria-hidden="true"></div>
       <div id="contact" hidden>
-        <p class="resolved" data-i18n="resolved"></p>
+        <p class="resolved" data-i18n="merge.resolved"></p>
         <div id="contactCards"></div>
       </div>
     </section>
-
-  <footer class="mono">
-    <p data-i18n="footer"></p>
-    <p class="dim" dir="ltr">© <span id="year"></span> Shulamit Friedman · <button id="shareBtn" class="link-btn" data-i18n="share"></button> · <span data-i18n="terminalHint"></span></p>
-  </footer>
+    <footer>
+      <p data-i18n="footer"></p>
+      <p class="mono foot-meta"><span dir="ltr">© <span id="year"></span> Shulamit Friedman</span> · <button id="shareBtn" class="link-btn" data-i18n="share"></button> · <span class="desk-only" data-i18n="terminalHint"></span></p>
+    </footer>
   </div>
 
+  <!-- mobile bottom navigation -->
+  <nav id="bottomNav" aria-label="sections">
+    <a href="#route"><i></i><span data-i18n="nav.route"></span></a>
+    <a href="#projects"><i></i><span data-i18n="nav.projects"></span></a>
+    <a href="#toolbox"><i></i><span data-i18n="nav.toolbox"></span></a>
+    <a href="#merge"><i></i><span data-i18n="nav.merge"></span></a>
+  </nav>
+
   <!-- terminal -->
-  <div id="terminal" hidden>
-    <div class="term-box screen mono" dir="ltr">
-      <div class="win-bar"><i></i><i></i><i></i><span>shulamit@portfolio: ~</span><button id="termClose">✕</button></div>
-      <div id="termOut"></div>
-      <label class="term-line"><span class="prompt">➜ <b>~</b></span><input id="termIn" autocomplete="off" spellcheck="false" /></label>
+  <div id="terminal" class="modal" hidden>
+    <div class="term-box screen" dir="ltr">
+      <div class="screen-bar mono">shulamit@route: ~ <button id="termClose" aria-label="close">✕</button></div>
+      <div id="termOut" class="mono"></div>
+      <div class="term-quick" id="termQuick"></div>
+      <label class="term-line mono"><span class="prompt">➜ <b>~</b></span><input id="termIn" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
     </div>
   </div>
 
-  <!-- achievements panel -->
-  <div id="achvPanel" hidden><div class="achv-box"><h3 data-i18n="achievements"></h3><ul id="achvList"></ul></div></div>
+  <!-- tickets (achievements) -->
+  <div id="achvPanel" class="modal" hidden><div class="achv-box"><h3 data-i18n="achievements"></h3><ul id="achvList"></ul></div></div>
+
+  <!-- video lightbox -->
+  <div id="lightbox" class="modal" hidden><div class="lb-box"><button class="lb-close" id="lbClose" data-i18n="close"></button><div class="lb-media" id="lbMedia"></div></div></div>
+
   <div id="toasts" aria-live="polite"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie_light.min.js" defer></script>
   <script src="js/content.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js" defer></script>
+  <script type="module" src="js/window3d.js"></script>
 </body>
 </html>
