@@ -29,7 +29,15 @@ window.PORTFOLIO = {
 
   profile: {
     name: { he: "שולמית פרידמן", en: "Shulamit Friedman" },
-    // the departure board cycles through these (keep each short)
+    first: { he: "שולמית", en: "Shulamit" },
+    last: { he: "פרידמן", en: "Friedman" },
+    role: { he: "מפתחת Full Stack · AI", en: "Full Stack · AI Developer" },
+    // lines of the hero "git status" window
+    status: [
+      { he: "On branch main — פתוחה להצעות", en: "On branch main — open to offers" },
+      { he: "Your team is behind 'shulamit/main' by 1 developer.", en: "Your team is behind 'shulamit/main' by 1 developer." },
+      { he: "  (use \"git merge shulamit\" to fast-forward)", en: "  (use \"git merge shulamit\" to fast-forward)" }
+    ],
     roles: [
       { he: "מפתחת Full Stack", en: "Full Stack Developer" },
       { he: "מפתחת AI", en: "AI Developer" },
@@ -49,7 +57,7 @@ window.PORTFOLIO = {
   /* ---------- the route: career map (newest first) ---------- */
   route: [
     {
-      side: "work", line: "main", year: "now", head: true, kind: "feat", scope: "ifrachtech",
+      side: "work", line: "main", year: "now", head: true, kind: "feat", scope: "ifrachtech", short: { he: "IfrachTech", en: "IfrachTech" },
       date: { he: "2025 – היום", en: "2025 – now" },
       title: { he: "מפתחת Full Stack", en: "Full Stack Developer" },
       org: { he: "IfrachTech", en: "IfrachTech" },
@@ -71,7 +79,7 @@ window.PORTFOLIO = {
       tags: ["Python", "Flask", "SQL Server", "React", "TypeScript", "Redux Toolkit", "Tailwind", "Playwright"]
     },
     {
-      side: "learn", line: "teach", year: "now", kind: "docs", scope: "teaching",
+      side: "learn", line: "teach", year: "now", kind: "docs", scope: "teaching", short: { he: "המכללה למנהל", en: "College" },
       date: { he: "היום", en: "now" },
       title: { he: "מורה לפיתוח בעזרת AI", en: "Instructor, AI-Assisted Development" },
       org: { he: "המכללה למנהל", en: "The College of Management" },
@@ -80,7 +88,7 @@ window.PORTFOLIO = {
       tags: []
     },
     {
-      side: "learn", line: "learn", year: 2025, kind: "feat", scope: "ai",
+      side: "learn", line: "learn", year: 2025, kind: "feat", scope: "ai", short: { he: "AI for Devs", en: "AI for Devs" },
       date: { he: "2025", en: "2025" },
       title: { he: "קורס AI for Developers", en: "AI for Developers course" },
       org: { he: "יניב ארד", en: "Advanced AI program" },
@@ -98,7 +106,7 @@ window.PORTFOLIO = {
       tags: ["LangChain", "LangGraph", "CrewAI", "MCP", "RAG", "OpenAI"]
     },
     {
-      side: "work", line: "main", year: 2024, kind: "feat", scope: "castory",
+      side: "work", line: "main", year: 2024, kind: "feat", scope: "castory", short: { he: "Castory", en: "Castory" },
       date: { he: "2024", en: "2024" },
       title: { he: "מפתחת Front End", en: "Front End Developer" },
       org: { he: "Castory · TopGroup", en: "Castory · TopGroup" },
@@ -119,7 +127,7 @@ window.PORTFOLIO = {
       tags: ["React 18", "TypeScript", "MUI", "GraphQL", "Bitbucket"]
     },
     {
-      side: "work", line: "free", year: 2024, kind: "feat", scope: "ichurit",
+      side: "work", line: "free", year: 2024, kind: "feat", scope: "ichurit", short: { he: "איחורית", en: "ICHURIT" },
       date: { he: "2024 · פרילנס", en: "2024 · freelance" },
       title: { he: "מפתחת Full Stack", en: "Full Stack Developer" },
       org: { he: "איחורית", en: "ICHURIT" },
@@ -138,7 +146,7 @@ window.PORTFOLIO = {
       tags: ["Node.js", "Express", "MongoDB", "JWT", "React", "RTK Query", "PrimeReact"]
     },
     {
-      side: "learn", line: "learn", year: 2023, kind: "chore", scope: "education", tag: "97",
+      side: "learn", line: "learn", year: 2023, kind: "chore", scope: "education", tag: "97", short: { he: "הנדסאית · 97", en: "Diploma · 97" },
       date: { he: "2023 – 2024", en: "2023 – 2024" },
       title: { he: "הנדסאית תוכנה מצטיינת", en: "Software Engineering Diploma, with honors" },
       org: { he: "מה\"ט · קמאטק – אולטרה קוד", en: "MAHAT · KamaTech – Ultra Code" },
@@ -156,7 +164,7 @@ window.PORTFOLIO = {
       tags: ["ML", "Computer Vision", "Deep Learning", "Algorithms"]
     },
     {
-      side: "learn", line: "teach", year: 2023, kind: "docs", scope: "teaching",
+      side: "learn", line: "teach", year: 2023, kind: "docs", scope: "teaching", short: { he: "מתרגלת", en: "TA" },
       date: { he: "2023", en: "2023" },
       title: { he: "מתרגלת אקדמית", en: "Teaching Assistant" },
       org: { he: "סטודנטים לתכנות, שנה א'", en: "First-year programming students" },
@@ -264,7 +272,9 @@ window.PORTFOLIO = {
   ui: {
     he: {
       title: "שולמית פרידמן · מפתחת Full Stack ו-AI",
-      nav: { route: "המסלול", projects: "פרויקטים", toolbox: "ארגז כלים", merge: "צור קשר" },
+      nav: { route: "git log", projects: "branches", toolbox: "dependencies", merge: "git merge" },
+      navM: { route: "המסלול", projects: "פרויקטים", toolbox: "ארגז כלים", merge: "צור קשר" },
+      ctaLog: "תראו את ההיסטוריה", about: "about.md",
       line: "קו 2023 → היום",
       board: { dest: "יעד", platform: "רציף", status: "סטטוס", onTime: "בזמן", boarding: "עולים עכשיו" },
       ride: "עלו לרכבת",
@@ -273,15 +283,17 @@ window.PORTFOLIO = {
       projects: { title: "פרויקטים", sub: "קווים שיצאו לדרך ועשו merge למציאות.", more: "עוד branches", all: "כל ה-repositories ב-GitHub", demo: "דמו חי", code: "קוד", video: "וידאו", stars: "כוכבים" },
       toolbox: { title: "ארגז הכלים", sub: "בחרו קבוצה כדי לסנן. געו בתגית כדי להגדיל אותה.", all: "הכל",
         groups: { languages: "שפות", frontend: "צד לקוח", backend: "צד שרת", ai: "AI", data: "נתונים", tools: "כלים", core: "יסודות" } },
-      merge: { title: "בואו נעשה merge", sub: "יש קונפליקט בצוות שלכם. רק פתרון אחד מתקמפל.", current: "Accept Current", incoming: "Accept Incoming", both: "Accept Both",
+      merge: { title: "בואו נעשה merge", sub: "משהו בצוות שלכם מתנגש. רק פתרון אחד מתקמפל.", current: "Accept Current Change", incoming: "Accept Incoming Change", both: "Accept Both",
         currentNope: "בטוחים? ה-build עדיין אדום.", bothNope: "TypeError: Cannot hire undefined — נסו את Incoming", resolved: "הקונפליקט נפתר. כך מגיעים אליי:", saveContact: "שמירה באנשי קשר", whatsapp: "שליחת הודעה" },
       copy: "העתקה", copied: "הועתק", share: "שיתוף", shared: "הקישור הועתק",
-      terminalHint: "טרמינל: Ctrl+K", achievements: "כרטיסיות", unlocked: "כרטיסייה חדשה",
-      footer: "נבנה כמו מפת קווים: בלי cookies, עם כמה easter eggs.", skip: "דילוג", close: "סגירה"
+      terminalHint: "טרמינל: Ctrl+K", achievements: "הישגים", unlocked: "הישג נפתח",
+      footer: "נבנה ב-commit אחד גדול של אהבה. אין cookies, יש easter eggs.", skip: "דלג ←", close: "סגירה"
     },
     en: {
       title: "Shulamit Friedman · Full Stack & AI Developer",
-      nav: { route: "Route", projects: "Projects", toolbox: "Toolbox", merge: "Contact" },
+      nav: { route: "git log", projects: "branches", toolbox: "dependencies", merge: "git merge" },
+      navM: { route: "Route", projects: "Projects", toolbox: "Toolbox", merge: "Contact" },
+      ctaLog: "Read the history", about: "about.md",
       line: "Line 2023 → now",
       board: { dest: "Destination", platform: "Platform", status: "Status", onTime: "On time", boarding: "Boarding now" },
       ride: "Board the train",
@@ -290,11 +302,11 @@ window.PORTFOLIO = {
       projects: { title: "Projects", sub: "Branches that made it into the real world.", more: "More branches", all: "All repositories on GitHub", demo: "Live demo", code: "Code", video: "Video", stars: "stars" },
       toolbox: { title: "Toolbox", sub: "Pick a group to filter. Touch a tag to zoom in.", all: "All",
         groups: { languages: "Languages", frontend: "Front end", backend: "Back end", ai: "AI", data: "Data", tools: "Tools", core: "Core" } },
-      merge: { title: "Let's merge", sub: "Your team has a conflict. Only one resolution compiles.", current: "Accept Current", incoming: "Accept Incoming", both: "Accept Both",
+      merge: { title: "Let's merge", sub: "Your team has a conflict. Only one resolution compiles.", current: "Accept Current Change", incoming: "Accept Incoming Change", both: "Accept Both",
         currentNope: "Sure? The build is still red.", bothNope: "TypeError: Cannot hire undefined — try Incoming", resolved: "Conflict resolved. Here's how to reach me:", saveContact: "Save contact", whatsapp: "Send a message" },
       copy: "Copy", copied: "Copied", share: "Share", shared: "Link copied",
-      terminalHint: "Terminal: Ctrl+K", achievements: "Tickets", unlocked: "New ticket",
-      footer: "Built like a transit map: no cookies, a few easter eggs.", skip: "Skip", close: "Close"
+      terminalHint: "Terminal: Ctrl+K", achievements: "Achievements", unlocked: "Achievement unlocked",
+      footer: "Built in one big commit of love. No cookies, plenty of easter eggs.", skip: "skip →", close: "Close"
     }
   }
 };

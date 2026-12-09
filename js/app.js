@@ -17,7 +17,7 @@
 
   const LINE = { main: "var(--l-main)", learn: "var(--l-learn)", free: "var(--l-free)", teach: "var(--l-teach)", pink: "var(--l-pink)", cyan: "var(--l-cyan)", ink: "var(--l-ink)" };
   const LETTER = { main: "M", learn: "L", free: "F", teach: "T" };
-  const HEX = { main: "#d9402b", learn: "#2257d6", free: "#12935a", teach: "#e9a400", pink: "#d6457f", cyan: "#0d8fae", ink: "#14120f" };
+  const HEX = { main: "#e8432b", learn: "#1f5eff", free: "#0a9f5c", teach: "#f0a500", pink: "#e0428e", cyan: "#0098b8", ink: "#14120f" };
 
   /* ---------------- language ---------------- */
   function pickLang() {
@@ -83,18 +83,22 @@
     sessionStorage.setItem("sf-booted", "1");
     const token = { dead: false };
     const finish = () => { token.dead = true; box.classList.add("done"); };
+    $("#bootSkip").textContent = ui("skip");
     $("#bootSkip").onclick = finish;
     box.addEventListener("pointerdown", finish, { once: true });
     addEventListener("keydown", finish, { once: true });
     const pre = $("#bootText");
     const n = C.route.length * 137 + C.projects.featured.length * 42;
     const lines = [
-      `<span class="w">$ git clone https://github.com/${C.links.githubHandle}/route.git</span>`,
-      `Cloning into 'route'...`,
+      `<span class="w">$ git clone https://github.com/${C.links.githubHandle}/shulamit.git</span>`,
+      `Cloning into 'shulamit'...`,
+      `remote: Enumerating objects: ${n}, done.`,
       `remote: Counting objects: 100% (${n}/${n}), done.`,
       "__BAR__",
-      `<span class="w">$ cd route && npm start</span>`,
-      `<span class="d">  next stop: your team</span>`
+      `Resolving deltas: 100% (${C.route.length}/${C.route.length}), done.`,
+      `<span class="w">$ cd shulamit && npm run dev</span>`,
+      `<span class="d">  ▲ curiosity v∞ · ready in 0.97s</span>`,
+      `  ✓ Ready.`
     ];
     pre.innerHTML = "";
     for (const ln of lines) {
@@ -102,10 +106,10 @@
       const row = document.createElement("div");
       pre.appendChild(row);
       if (ln === "__BAR__") {
-        for (let p = 0; p <= 100; p += 5) {
+        for (let p = 0; p <= 100; p += 4) {
           if (token.dead) return;
-          const f = Math.round(p / 5);
-          row.textContent = `Receiving objects: ${String(p).padStart(3)}% [${"█".repeat(f)}${"░".repeat(20 - f)}]`;
+          const f = Math.round(p / 4);
+          row.textContent = `Receiving objects: ${String(p).padStart(3)}% [${"█".repeat(f)}${"░".repeat(25 - f)}]`;
           await sleep(isMobile() ? 12 : 20);
         }
         continue;
@@ -117,83 +121,133 @@
     finish();
   }
 
-  /* ---------------- hero: plate + departure board ---------------- */
-  const HEB = "אבגדהוזחטיכלמנסעפצקרשת";
-  const LAT = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  function bidiRuns(text) {
-    const runs = [];
-    for (const w of text.split(" ")) {
-      const dir = /[֐-׿]/.test(w) ? "rtl" : "ltr";
-      const last = runs[runs.length - 1];
-      if (last && last.dir === dir) last.text += " " + w;
-      else runs.push({ dir, text: w });
-    }
-    return runs;
+  /* ---------------- hero: scrambled name, git status window, metro map ---------------- */
+  let heroVisible = true;
+  function scramble(el, text, dur = 1100) {
+    const pool = lang === "he" ? "אבגדהוזחטיכלמנסעפצקרשת#$%" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&01";
+    if (reduced) { el.textContent = text; return; }
+    const start = performance.now();
+    const step = (now) => {
+      const p = clamp((now - start) / dur, 0, 1);
+      const fixed = Math.floor(p * text.length);
+      let out = "";
+      for (let i = 0; i < text.length; i++) out += i < fixed || text[i] === " " ? text[i] : pool[(Math.random() * pool.length) | 0];
+      el.textContent = out;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
-  let flapTimers = [];
-  function showFlaps(text, isNext) {
-    flapTimers.forEach(clearTimeout); flapTimers = [];
-    const box = $("#flaps");
-    box.classList.toggle("next", !!isNext);
-    box.innerHTML = "";
-    const cells = [];
-    for (const run of bidiRuns(text)) {
-      const g = document.createElement("span");
-      g.className = "fg"; g.dir = run.dir;
-      for (const ch of Array.from(run.text)) {
-        const c = document.createElement("span");
-        if (ch === " ") { c.className = "fl sp"; g.appendChild(c); continue; }
-        c.className = "fl"; c.dataset.ch = ch;
-        g.appendChild(c); cells.push(c);
+  async function typeLines(el, lines, { speed = 14, token } = {}) {
+    el.innerHTML = "";
+    for (const ln of lines) {
+      if (token && token.dead) return;
+      const row = document.createElement("div");
+      if (ln.cls) row.className = ln.cls;
+      el.appendChild(row);
+      if (ln.instant || reduced) { row.innerHTML = ln.html ?? esc(ln.text); }
+      else {
+        const chars = Array.from(ln.text ?? "");
+        for (let i = 1; i <= chars.length; i += 2) {
+          if (token && token.dead) return;
+          row.textContent = chars.slice(0, i).join("");
+          await sleep(speed);
+        }
+        if (ln.html) row.innerHTML = ln.html; else row.textContent = chars.join("");
       }
-      box.appendChild(g);
+      await sleep(ln.pause ?? 90);
     }
-    box.setAttribute("aria-label", text);
-    cells.forEach((c, i) => {
-      const pool = /[֐-׿]/.test(c.dataset.ch) ? HEB : LAT;
-      if (reduced) { c.textContent = c.dataset.ch; return; }
-      let n = 3 + (i % 3) + ((Math.random() * 3) | 0);
-      c.textContent = pool[(Math.random() * pool.length) | 0];
-      const tick = () => {
-        c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip");
-        if (--n <= 0) { c.textContent = c.dataset.ch; return; }
-        c.textContent = pool[(Math.random() * pool.length) | 0];
-        flapTimers.push(setTimeout(tick, 65));
-      };
-      flapTimers.push(setTimeout(tick, i * 32));
+  }
+  let statusToken = { dead: true };
+  function renderHero(first) {
+    const p = C.profile;
+    scramble($("#heroName .n1"), t(p.first), first ? 1300 : 600);
+    scramble($("#heroName .n2"), t(p.last), first ? 1600 : 700);
+    $("#heroRole").innerHTML = rich(t(p.role));
+    $("#heroTagline").innerHTML = rich(t(p.tagline));
+    const lines = [...new Set(C.route.map((c) => c.line))];
+    $("#heroLines").innerHTML = ["main", "free", "learn", "teach"].filter((l) => lines.includes(l)).reverse().map((l) => `<span class="lb" style="background:${LINE[l]}">${LETTER[l]}</span>`).join("");
+    renderHeroMap(first);
+
+    statusToken.dead = true;
+    statusToken = { dead: false };
+    const last = C.route.slice(0, 3);
+    const rows = [
+      { text: "$ git status", cls: "g" },
+      ...p.status.map((x) => ({ text: t(x) })),
+      { text: " ", instant: true },
+      { text: "$ git log --oneline -3", cls: "g" },
+      ...last.map((c) => {
+        const h = stopHash(c);
+        const head = c.head ? ` <span class="v">(HEAD -&gt; main)</span>` : "";
+        return { text: `${h} ${c.kind}(${c.scope}): ${c.org.en}`, html: `<span class="a">${h}</span>${head} <span class="p">${esc(c.kind)}(${esc(c.scope)})</span>: ${esc(c.org.en)}` };
+      }),
+      { text: " ", instant: true },
+      { text: "", html: '<span class="g">$</span> <span class="caret"></span>', instant: true }
+    ];
+    setTimeout(() => typeLines($("#gitStatus"), rows, { token: statusToken, speed: 12 }), first ? 900 : 0);
+  }
+
+  /* hero metro map: one station per route entry, drawn from content.js */
+  const LANE_OF = { main: 0, learn: 1, free: 2, teach: 3 };
+  const LANE_KEYS = ["main", "learn", "free", "teach"];
+  let trainTween;
+  function renderHeroMap(first) {
+    const svg = $("#heroMap");
+    const N = C.route.length;
+    const list = [{ root: true, k: "root", lane: 0, label: "Hello, World", year: "∅" },
+      ...[...C.route].reverse().map((c, i) => ({ k: N - 1 - i, lane: LANE_OF[c.line] ?? 0, head: !!c.head, label: t(c.short) || t(c.org) || t(c.title), year: c.year === "now" ? ui("route.now") : String(c.year) }))];
+    const n = list.length;
+    const W = 1200, H = 330, pad = 80, yM = 165, OFF = 78;
+    const rtl = lang === "he";
+    const X = (i) => { const x = pad + (i * (W - 2 * pad)) / Math.max(1, n - 1); return rtl ? W - x : x; };
+    const yOf = new Array(n).fill(yM);
+    const runs = [];
+    for (let i = 0, k = 0; i < n; ) {
+      const lane = list[i].lane;
+      if (!lane) { i++; continue; }
+      let j = i;
+      while (j + 1 < n && list[j + 1].lane === lane) j++;
+      const y = yM + (k % 2 ? OFF : -OFF);
+      for (let q = i; q <= j; q++) yOf[q] = y;
+      runs.push({ i, j, lane, y });
+      i = j + 1; k++;
+    }
+    const mid = (a, b) => (a + b) / 2;
+    const col = (lane) => LINE[LANE_KEYS[lane]];
+    const paths = [`<path class="m-line" pathLength="1" d="M ${X(0)} ${yM} L ${X(n - 1)} ${yM}" style="stroke:${col(0)}"/>`];
+    runs.forEach(({ i, j, lane, y }) => {
+      const a = Math.max(0, i - 1), b = Math.min(n - 1, j + 1);
+      const d = `M ${X(a)} ${yM} C ${mid(X(a), X(i))} ${yM}, ${mid(X(a), X(i))} ${y}, ${X(i)} ${y} L ${X(j)} ${y} C ${mid(X(j), X(b))} ${y}, ${mid(X(j), X(b))} ${yM}, ${X(b)} ${yM}`;
+      paths.unshift(`<path class="m-line" pathLength="1" d="${d}" style="stroke:${col(lane)}"/>`);
     });
-  }
-  let boardIdx = 0, boardTimer = null, heroVisible = true;
-  const BOARD_LINES = ["main", "learn", "teach", "free"];
-  function boardStep() {
-    const roles = C.profile.roles;
-    const r = roles[boardIdx % roles.length];
-    showFlaps(t(r), r.next);
-    const line = BOARD_LINES[boardIdx % BOARD_LINES.length];
-    const plat = $("#boardPlat");
-    plat.textContent = r.next ? "?" : LETTER[line];
-    plat.style.setProperty("--c", r.next ? "var(--l-teach)" : LINE[line]);
-    $("#boardStatus").textContent = r.next ? ui("board.boarding") : ui("board.onTime");
-    boardIdx++;
-  }
-  function startBoard() {
-    clearInterval(boardTimer);
-    boardIdx = 0; boardStep();
-    if (!reduced) boardTimer = setInterval(() => heroVisible && boardStep(), 3800);
-  }
-  function renderHero() {
-    $("#brandName").textContent = t(C.profile.name);
-    $("#plateName").textContent = t(C.profile.name);
-    $("#plateAlt").textContent = C.profile.name[other()];
-    $("#plateAlt").lang = other();
-    $("#tagline").innerHTML = rich(t(C.profile.tagline));
-    $("#heroBullets").innerHTML = ["main", "free", "learn", "teach"].map((l) => `<i class="bullet" style="--c:${LINE[l]}">${LETTER[l]}</i>`).join("");
-    startBoard();
+    const rot = rtl ? 32 : -32;
+    const stations = list.map((c, i) => {
+      const x = X(i), y = yOf[i], down = y > yM;
+      const ny = down ? y + 30 : y - 24;
+      const yy = down ? y - 20 : y + 34;
+      const nameRot = down ? -rot : rot;
+      return `<g class="m-stop" data-k="${c.k}">
+        <circle class="m-st${c.head || c.root ? " ic" : ""}" cx="${x}" cy="${y}" r="${c.head || c.root ? 14 : 11}"/>
+        <text class="m-name" x="${x}" y="${ny}" transform="rotate(${nameRot} ${x} ${ny})" text-anchor="start" dominant-baseline="${down ? "hanging" : "auto"}">${esc(c.label)}</text>
+        <text class="m-year" x="${x}" y="${yy}" text-anchor="middle" direction="ltr">${esc(c.year)}</text>
+      </g>`;
+    }).join("");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = `${paths.join("")}<rect id="mTrain" x="-22" y="${yM - 9}" width="44" height="18" rx="9"/>${stations}`;
+    $$(".m-stop", svg).forEach((g) => g.addEventListener("click", () => {
+      const el = g.dataset.k === "root" ? $(".root-stop") : $(`.stop[data-i="${g.dataset.k}"]`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
+    if (!hasGsap || reduced) { $("#mTrain").setAttribute("x", X(n - 1) - 22); return; }
+    trainTween?.kill();
+    gsap.fromTo($$(".m-line", svg), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: first ? 2 : 0.8, delay: first ? 0.4 : 0, ease: "power2.inOut", stagger: 0.15 });
+    gsap.from($$(".m-stop", svg), { scale: 0, autoAlpha: 0, transformOrigin: "center", duration: 0.5, delay: first ? 1 : 0.2, stagger: 0.09, ease: "back.out(2)" });
+    trainTween = gsap.fromTo($("#mTrain"), { attr: { x: X(0) - 22 } }, { attr: { x: X(n - 1) - 22 }, duration: 9, ease: "sine.inOut", repeat: -1, yoyo: true, delay: first ? 2 : 0 });
   }
 
   /* ---------------- route (work / learning map) ---------------- */
   function renderRoute() {
-    $("#about").innerHTML = rich(t(C.profile.about));
+    $("#aboutText").innerHTML = rich(t(C.profile.about));
     const groups = [];
     C.route.forEach((c, i) => {
       let g = groups.find((x) => x.year === c.year);
@@ -236,6 +290,8 @@
     $$("#routeFilter button").forEach((b) => b.classList.toggle("on", b.dataset.f === routeFilter));
     $$(".stop").forEach((s) => s.classList.toggle("faded", routeFilter !== "all" && s.dataset.side !== routeFilter));
     $$(".tl-head").forEach((h) => h.classList.toggle("faded", routeFilter !== "all" && h.dataset.side !== routeFilter));
+    // phone: a year with nothing left in the chosen filter disappears with its tag
+    $$(".yr[data-year]").forEach((y) => y.classList.toggle("empty", routeFilter !== "all" && !y.querySelector(`.yr-col[data-side="${routeFilter}"] .stop`)));
     requestAnimationFrame(layoutRoute);
   }
 
@@ -274,17 +330,6 @@
 
   /* ---------------- projects ---------------- */
   const isLocalVideo = (u) => /\.(mp4|webm|mov)(\?|$)/i.test(u) && !/^https?:\/\//i.test(u);
-  function artSvg(p) {
-    const col = HEX[p.line] || HEX.main;
-    const kx = 130 + (hashNum(p.id) % 70);
-    return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="320" height="200" fill="#e9e3d6"/>
-      <path d="M-20 158 H 90 L 130 118 H 340" stroke="#14120f" stroke-opacity=".12" stroke-width="12" fill="none" stroke-linejoin="round"/>
-      <path d="M-20 118 H ${kx - 40} L ${kx} 78 H 340" stroke="${col}" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-      ${[40, kx - 70, kx + 60, kx + 120].map((x, i) => `<path d="M ${x} ${i < 2 ? 118 : 78} v -16" stroke="${col}" stroke-width="5"/>`).join("")}
-      <circle cx="${kx}" cy="78" r="12" fill="#fbf9f4" stroke="#14120f" stroke-width="4.5"/>
-    </svg>`;
-  }
   /* project cards: a soft light in the card's line color follows the pointer or finger, plus a slight tilt on desktop */
   function bindCardLight() {
     const tilt = matchMedia("(hover: hover)").matches && !reduced;
@@ -312,7 +357,9 @@
       let media;
       if (p.video && isLocalVideo(p.video)) media = `<video src="${esc(p.video)}" ${p.image ? `poster="${esc(p.image)}"` : ""} muted loop playsinline preload="metadata"></video>`;
       else if (p.image) media = `<img src="${esc(p.image)}" alt="${esc(t(p.name))}" loading="lazy"/>`;
-      else media = artSvg(p) + `<span class="p-branch" dir="ltr">feature/${esc(p.id)}</span>`;
+      else media = `<div class="code-art" dir="ltr"><pre>$ git checkout feature/${esc(p.id)}
+${p.stack.slice(0, 4).map((x) => `  ✓ ${esc(x)}`).join("\n")}
+$ git merge --no-ff ✨</pre></div>`;
       const play = p.video ? `<button class="p-play" data-video="${esc(p.video)}">${esc(ui("projects.video"))}</button>` : "";
       const links = [
         p.demo ? `<a class="btn-s primary" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(ui("projects.demo"))} ↗</a>` : "",
@@ -322,7 +369,7 @@
         <div class="p-bar" dir="ltr"><span class="dot"></span><span>feature/${esc(p.id)}</span><span class="merged">merged ✓</span></div>
         <div class="p-media">${media}${play}</div>
         <div class="p-body">
-          <div class="p-top"><i class="bullet" style="--c:${color}">${esc(Array.from(t(p.name))[0].toUpperCase())}</i><h3>${rich(t(p.name))}</h3>${p.stars ? `<span class="p-stars">★ ${p.stars}</span>` : ""}</div>
+          <div class="p-top"><h3>${rich(t(p.name))}</h3>${p.stars ? `<span class="p-stars">★ ${p.stars}</span>` : ""}</div>
           <span class="p-role">${rich(t(p.role))}</span>
           <p class="p-desc">${rich(t(p.desc))}</p>
           <p class="p-stack chips">${p.stack.map((s) => `<bdi>${esc(s)}</bdi>`).join("")}</p>
@@ -608,19 +655,19 @@ ${P("}")}`;
 
   /* ---------------- tickets (achievements) ---------------- */
   const ACH = [
-    { id: "clone", he: ["git clone", "עליתם למסלול"], en: ["git clone", "You boarded the route"] },
-    { id: "history", he: ["תחנה סופית", "נסעתם עד Hello, World"], en: ["End of the line", "Rode all the way to Hello, World"] },
-    { id: "polyglot", he: ["דו-לשוני", "החלפתם שפה"], en: ["Bilingual", "Switched language"] },
-    { id: "curious", he: ["סקרנים", "פתחתם דמו, וידאו או קוד"], en: ["Curious", "Opened a demo, video or code"] },
-    { id: "hacker", he: ["טרמינל", "פתחתם את הטרמינל"], en: ["Terminal", "Opened the terminal"] },
-    { id: "sudo", he: ["sudo", "הרצתם פקודת מנהל"], en: ["sudo", "Ran a superuser command"] },
-    { id: "merge", he: ["Merged", "פתרתם את הקונפליקט"], en: ["Merged", "Resolved the merge conflict"] },
-    { id: "konami", he: ["Old school", "↑↑↓↓←→←→BA"], en: ["Old school", "↑↑↓↓←→←→BA"] }
+    { id: "clone", ic: "📦", he: ["git clone", "נכנסתם לריפו"], en: ["git clone", "You cloned the repo"] },
+    { id: "history", ic: "📜", he: ["היסטוריונים", "גללתם עד ה-Initial commit"], en: ["Historian", "Scrolled down to the initial commit"] },
+    { id: "polyglot", ic: "🌐", he: ["פוליגלוט", "החלפתם שפה"], en: ["Polyglot", "Switched language"] },
+    { id: "curious", ic: "🔍", he: ["סקרנים", "פתחתם דמו, וידאו או קוד"], en: ["Curious", "Opened a demo, video or source code"] },
+    { id: "hacker", ic: "⌨️", he: ["האקרים", "פתחתם את הטרמינל"], en: ["Hacker", "Opened the terminal"] },
+    { id: "sudo", ic: "🧙", he: ["sudo", "הרצתם פקודת סופר-יוזר"], en: ["sudo", "Ran a superuser command"] },
+    { id: "merge", ic: "🔀", he: ["Merged!", "פתרתם את הקונפליקט"], en: ["Merged!", "Resolved the merge conflict"] },
+    { id: "konami", ic: "🎮", he: ["Old School", "↑↑↓↓←→←→BA"], en: ["Old School", "↑↑↓↓←→←→BA"] }
   ];
   const got = new Set(JSON.parse(localStorage.getItem("sf-achv") || "[]"));
   function renderAchv() {
     $("#achvCount").textContent = `${got.size}/${ACH.length}`;
-    $("#achvList").innerHTML = ACH.map((a, i) => `<li class="${got.has(a.id) ? "got" : ""}"><i class="bullet">${String(i + 1).padStart(2, "0")}</i><div><b dir="auto">${esc(a[lang][0])}</b><span class="d" dir="auto">${esc(a[lang][1])}</span></div></li>`).join("");
+    $("#achvList").innerHTML = ACH.map((a) => `<li class="${got.has(a.id) ? "got" : ""}"><span class="ic">${a.ic}</span><div><b dir="auto">${esc(a[lang][0])}</b><span class="d" dir="auto">${esc(a[lang][1])}</span></div></li>`).join("");
   }
   function unlock(id) {
     if (got.has(id)) return;
@@ -629,21 +676,21 @@ ${P("}")}`;
     got.add(id);
     localStorage.setItem("sf-achv", JSON.stringify([...got]));
     renderAchv();
-    toast(ui("unlocked"), a[lang][0], a[lang][1]);
+    toast(a.ic, ui("unlocked"), a[lang][0], a[lang][1]);
     if (got.size === ACH.length) setTimeout(() => {
-      toast("100%", lang === "he" ? "כל הכרטיסיות" : "All tickets", lang === "he" ? "נשאר רק לשלוח מייל" : "Now all that's left is an email");
+      toast("👑", "100%", lang === "he" ? "השלמתם הכל!" : "Completionist!", lang === "he" ? "עכשיו נשאר רק לשלוח מייל" : "Now all that's left is to send an email");
       confetti(innerWidth / 2, innerHeight / 3, 200);
     }, 1400);
   }
-  function toast(small, title, sub) {
+  function toast(ic, small, title, sub) {
     const el = document.createElement("div");
     el.className = "toast";
-    el.innerHTML = `<span class="stamp"></span><div><small>${esc(small)}</small><b dir="auto">${esc(title)}</b><span class="d" dir="auto">${esc(sub)}</span></div>`;
+    el.innerHTML = `<span class="ic">${ic}</span><div><small>${esc(small)}</small><b dir="auto">${esc(title)}</b><span class="d" dir="auto">${esc(sub)}</span></div><span class="stamp" aria-hidden="true"></span>`;
     $("#toasts").appendChild(el);
     lottieInto($(".stamp", el), "stamp");
-    if (hasGsap && !reduced) gsap.from(el, { y: isMobile() ? -30 : 30, autoAlpha: 0, duration: 0.45, ease: "power3.out" });
+    if (hasGsap && !reduced) gsap.from(el, isMobile() ? { y: -30, autoAlpha: 0, duration: 0.45, ease: "power3.out" } : { x: lang === "he" ? -60 : 60, autoAlpha: 0, duration: 0.5, ease: "back.out(1.7)" });
     setTimeout(() => {
-      if (hasGsap) gsap.to(el, { autoAlpha: 0, duration: 0.35, onComplete: () => el.remove() });
+      if (hasGsap) gsap.to(el, { autoAlpha: 0, y: 20, duration: 0.35, onComplete: () => el.remove() });
       else el.remove();
     }, 3800);
   }
@@ -805,7 +852,7 @@ ${P("}")}`;
     url.hash = ""; url.search = ""; url.searchParams.set("lang", lang);
     const data = { title: ui("title"), url: url.toString() };
     if (navigator.share && isTouch) navigator.share(data).catch(() => {});
-    else { navigator.clipboard?.writeText(data.url); toast(ui("share"), ui("shared"), data.url); }
+    else { navigator.clipboard?.writeText(data.url); toast("🔗", ui("share"), ui("shared"), data.url); }
   }
 
   /* ---------------- scroll ---------------- */
@@ -815,6 +862,8 @@ ${P("}")}`;
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      $("#progress span").style.width = (max > 0 ? (scrollY / max) * 100 : 0) + "%";
       if (!route.built) return;
       const tr = $("#timeline").getBoundingClientRect();
       const headY = clamp(innerHeight * 0.5 - tr.top, route.y0, route.y1);
@@ -849,7 +898,7 @@ ${P("}")}`;
     if (!hasGsap || !window.ScrollTrigger || reduced) return;
     gctx?.revert();
     gctx = gsap.context(() => {
-      gsap.utils.toArray(".sign, .lead, .stop, #moreList li, .tb-wrap, #conflict").forEach((el) =>
+      gsap.utils.toArray(".sec-head, .about-row, .stop, #moreList li, .tb-wrap, #conflict").forEach((el) =>
         gsap.from(el, { y: 26, autoAlpha: 0, duration: 0.7, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
       ScrollTrigger.batch(".proj", { start: "top 92%", once: true, onEnter: (b) => gsap.from(b, { y: 40, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: "power3.out" }) });
     });
@@ -860,7 +909,7 @@ ${P("}")}`;
   function renderAll(first) {
     applyDir();
     renderI18n();
-    renderHero();
+    renderHero(first);
     renderRoute();
     renderProjects();
     renderToolbox();
