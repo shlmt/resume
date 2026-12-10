@@ -270,7 +270,8 @@ html[dir="rtl"] .sec-head p { letter-spacing: 0; line-height: 1.1; }
 .p-bar .dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); flex: none; }
 .p-bar { user-select: none; -webkit-user-select: none; touch-action: none; }
 .grip { margin-inline-start: auto; width: 30px; height: 22px; margin-block: -3px; padding: 0; border: 0; border-radius: 5px; cursor: grab; background: radial-gradient(circle, #fff 2px, transparent 2.5px) 0 0 / 8px 8px; background-origin: content-box; background-clip: content-box; padding: 3px; }
-.proj.big { flex-basis: calc((100% - 52px) * .38); max-width: calc((100% - 52px) * .4); }
+.proj.big { flex-basis: calc((100% - 26px) * .595); max-width: calc((100% - 26px) * .595); }
+.proj.mid { flex-basis: calc((100% - 26px) * .4); max-width: calc((100% - 26px) * .4); }
 .proj.big .p-top h3 { font-size: 31px; }
 .proj.dragging { z-index: 20; cursor: grabbing; opacity: .92; transition: none; box-shadow: 14px 18px 0 rgba(20,18,15,.22); }
 .proj.dragging .grip { cursor: grabbing; }
@@ -280,6 +281,8 @@ html[dir="rtl"] .sec-head p { letter-spacing: 0; line-height: 1.1; }
 .p-media img, .p-media video { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .5s; }
 .p-media.contain img { object-fit: contain; padding: 14px; }
 .proj:hover .p-media img { transform: scale(1.05); }
+.p-media.slides img { position: absolute; inset: 0; opacity: 0; transition: opacity .8s, transform .5s; }
+.p-media.slides img.on { opacity: 1; }
 .code-art { position: absolute; inset: 0; display: grid; place-items: center; background: #12110f; color: #7cffb2; font: 13px/1.6 var(--mono); text-align: left; padding: 22px; }
 .code-art pre { margin: 0; }
 .p-play { position: absolute; inset-block-end: 12px; inset-inline-start: 12px; display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--ink); background: var(--l-teach); color: var(--ink); border-radius: 99px; padding: 6px 14px 6px 12px; min-height: 38px; font-size: 14px; font-weight: 800; }
@@ -496,7 +499,7 @@ body.glitch main { animation: glitch .25s steps(2) 6; }
   /* projects: swipe one card at a time */
   #featured { flex-wrap: nowrap; justify-content: flex-start; gap: 14px; margin: 0 -18px; padding: 4px 18px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; scrollbar-width: none; overscroll-behavior-x: contain; }
   #featured::-webkit-scrollbar { display: none; }
-  .proj, .proj.big { flex: 0 0 84%; max-width: none; scroll-snap-align: start; cursor: auto; }
+  .proj, .proj.big, .proj.mid { flex: 0 0 84%; max-width: none; scroll-snap-align: start; cursor: auto; }
   .proj.big { flex-basis: 90%; }
   .proj.big .p-top h3 { font-size: 30px; }
   .p-bar { min-height: 46px; }

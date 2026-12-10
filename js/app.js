@@ -462,12 +462,25 @@
       });
     });
   }
+  /* cards with several screenshots crossfade between them */
+  let slideTimer = 0;
+  function startSlides() {
+    clearInterval(slideTimer);
+    const sets = $$("#featured .p-media.slides");
+    if (!sets.length || reduced) return;
+    slideTimer = setInterval(() => sets.forEach((set) => {
+      const imgs = $$("img", set), i = imgs.findIndex((x) => x.classList.contains("on"));
+      imgs[i].classList.remove("on");
+      imgs[(i + 1) % imgs.length].classList.add("on");
+    }), 3500);
+  }
   function renderProjects() {
     const F = orderedProjects();
     $("#featured").innerHTML = F.map((p, i) => {
       const color = LINE[p.line] || LINE.main;
       let media;
       if (p.video && isLocalVideo(p.video)) media = `<video src="${esc(p.video)}" ${p.image ? `poster="${esc(p.image)}"` : ""} muted loop playsinline preload="metadata"></video>`;
+      else if (p.images) media = p.images.map((src, n) => `<img src="${esc(src)}" alt="${n ? "" : esc(t(p.name))}"${n ? "" : ' class="on"'} loading="lazy"/>`).join("");
       else if (p.image) media = `<img src="${esc(p.image)}" alt="${esc(t(p.name))}" loading="lazy"/>`;
       else media = `<div class="code-art" dir="ltr"><pre>$ git checkout feature/${esc(p.id)}
 ${p.stack.slice(0, 4).map((x) => `  ✓ ${esc(x)}`).join("\n")}
@@ -477,9 +490,9 @@ $ git merge --no-ff ✨</pre></div>`;
         p.demo ? `<a class="btn-s primary" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(ui("projects.demo"))} ↗</a>` : "",
         p.code ? `<a class="btn-s" href="${esc(p.code)}" target="_blank" rel="noopener">${esc(ui("projects.code"))}</a>` : ""
       ].join("");
-      return `<article class="proj${p.big ? " big" : ""}" style="--c:${color}" data-i="${i}" data-id="${esc(p.id)}">
+      return `<article class="proj${p.big ? " big" : ""}${p.size === "mid" ? " mid" : ""}" style="--c:${color}" data-i="${i}" data-id="${esc(p.id)}">
         <div class="p-bar" dir="ltr"><span class="dot"></span><span>feature/${esc(p.id)}</span><button class="grip" aria-label="${esc(ui("projects.drag"))}" title="${esc(ui("projects.drag"))}"></button></div>
-        <div class="p-media">${media}${play}</div>
+        <div class="p-media${p.images ? " slides" : ""}">${media}${play}</div>
         <div class="p-body">
           <div class="p-top"><h3>${rich(t(p.name))}</h3>${p.stars ? `<span class="p-stars">★ ${p.stars}</span>` : ""}</div>
           <span class="p-role">${rich(t(p.role))}</span>
@@ -500,6 +513,7 @@ $ git merge --no-ff ✨</pre></div>`;
     $$("#featured video").forEach((v) => vio.observe(v));
     bindCardLight();
     bindCardDrag();
+    startSlides();
     $("#featDots").innerHTML = F.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("");
 
     $("#moreList").innerHTML = C.projects.more.map((m) => `<li>
@@ -907,7 +921,7 @@ ${P("}")}`;
 `<span class="ok">available commands</span>
   <span class="a">whoami</span>          about me
   <span class="a">ls</span>              list projects (branches)
-  <span class="a">open</span> &lt;branch&gt;   open a project, e.g. open ichurit
+  <span class="a">open</span> &lt;branch&gt;   open a project, e.g. open smarthome
   <span class="a">git log</span>         career history
   <span class="a">skills</span>          cat package.json
   <span class="a">contact</span>         how to reach me

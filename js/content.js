@@ -12,7 +12,9 @@
    NEW PROJECT       → add to `projects.featured` (card) or `projects.more` (list row)
      big:   true  → an important project, gets a wider card (remove the line to make it regular)
      order: the order in this list is the order on the site (visitors can drag to swap, for themselves only)
+     size:  "mid" → sits next to the big card and fills the rest of its row
      image: "assets/projects/x.png"
+     images: ["a.png", "b.png"] → the card alternates between them every few seconds (optional)
      video: "assets/projects/x.mp4"  OR a YouTube / Google-Drive link  (optional)
 
    NEW SKILL         → add it to the right group in `skills`
@@ -180,17 +182,39 @@ window.PORTFOLIO = {
   projects: {
     featured: [
       {
-        id: "ichurit", line: "free", name: { he: "איחורית", en: "ICHURIT" },
-        role: { he: "פרילנס · Full Stack", en: "Freelance · Full Stack" },
+        id: "smarthome", big: true, line: "learn", name: { he: "Smart Home", en: "Smart Home" },
+        role: { he: "Full Stack · זמן אמת", en: "Full Stack · Real-time" },
         desc: {
-          he: "ניהול חריגות נוכחות לבית ספר: קליטה מ-Excel, דוחות, הדפסה ומייל. רצה בבית ספר אמיתי עם 250 תלמידים בשנה.",
-          en: "Attendance-exception management for a school: Excel import, reports, printing & email. Running in a real school, 250 students a year."
+          he: "דאשבורד אינטראקטיבי לשליטה בזמן אמת במערכות של בית חכם.",
+          en: "An interactive dashboard for real-time control of smart-home systems."
         },
-        stack: ["Node.js", "Express", "MongoDB", "React", "RTK Query", "PrimeReact", "JWT", "Playwright"],
-        image: "assets/projects/ichurit.png",
-        demo: "https://ichurit.onrender.com?username=demo&password=1234",
-        code: "https://github.com/shlmt/ichurit",
-        note: { he: "כניסה לדמו: demo / 1234", en: "demo login: demo / 1234" }
+        stack: [".NET", "SignalR", "Entity Framework", "MySQL", "React", "MobX", "OpenWeather API"],
+        image: "assets/projects/smart.png",
+        video: "", // ← put the demo video here (assets/projects/smarthome.mp4 or a YouTube/Drive link)
+        code: "https://github.com/shlmt/SmartHouse"
+      },
+      {
+        id: "chat", size: "mid", line: "free", name: { he: "אפליקציית צ'אט", en: "Chat App" },
+        role: { he: "Front End", en: "Front End" },
+        desc: {
+          he: "צ'אט רספונסיבי עם התחברות דרך Google ו-GitHub, שליחת קבצים, הקלטה קולית ושיחה עם צ'אטבוט.",
+          en: "A responsive chat with Google & GitHub sign-in, file sharing, voice recording and a chatbot."
+        },
+        stack: ["Angular", "Firebase", "Firestore", "Angular Material", "Gemini API", "Unit Tests"],
+        image: "assets/projects/chat.png",
+        images: ["assets/projects/chat.png", "assets/projects/chat-blue.png"],
+        demo: "https://chatangularfirebase.onrender.com/",
+        code: "https://github.com/shlmt/chatApp"
+      },
+      {
+        id: "transit", line: "main", name: { he: "Public Transit GIS", en: "Public Transit GIS" },
+        role: { he: "Full Stack · GIS", en: "Full Stack · GIS" },
+        desc: {
+          he: "פלטפורמת נתונים מרחביים מקצה לקצה ומפה אינטראקטיבית לניתוח תחנות התחבורה הציבורית בישראל, קישוריות הרשת וגובה פני השטח.",
+          en: "An end-to-end spatial data platform and interactive web map for analyzing public transit stops, network connectivity and terrain elevation across Israel."
+        },
+        stack: ["TypeScript", "PostgreSQL", "PostGIS", "ArcGIS"],
+        image: "assets/projects/transit.png", code: "https://github.com/shlmt/PublicTransitStopsGIS"
       },
       {
         id: "devcrew", line: "learn", name: { he: "DevCrew", en: "DevCrew" },
@@ -213,49 +237,15 @@ window.PORTFOLIO = {
         image: "assets/projects/kommiter.png",
         video: "https://drive.google.com/file/d/1a727LL9ew66g4XRkQ6JfLaFj-o5H0SqC/view?usp=sharing",
         code: "https://github.com/shlmt/Kommiter"
-      },
-      {
-        id: "transit", line: "main", name: { he: "Public Transit GIS", en: "Public Transit GIS" },
-        role: { he: "Full Stack · GIS", en: "Full Stack · GIS" },
-        desc: {
-          he: "פלטפורמת נתונים מרחביים מקצה לקצה ומפה אינטראקטיבית לניתוח תחנות התחבורה הציבורית בישראל, קישוריות הרשת וגובה פני השטח.",
-          en: "An end-to-end spatial data platform and interactive web map for analyzing public transit stops, network connectivity and terrain elevation across Israel."
-        },
-        stack: ["TypeScript", "PostgreSQL", "PostGIS", "ArcGIS"],
-        image: "", code: "https://github.com/shlmt/PublicTransitStopsGIS"
-      },
-      {
-        id: "smarthome", big: true, line: "learn", name: { he: "Smart Home", en: "Smart Home" },
-        role: { he: "Full Stack · זמן אמת", en: "Full Stack · Real-time" },
-        desc: {
-          he: "דאשבורד אינטראקטיבי לשליטה בזמן אמת במערכות של בית חכם.",
-          en: "An interactive dashboard for real-time control of smart-home systems."
-        },
-        stack: [".NET", "SignalR", "Entity Framework", "MySQL", "React", "MobX", "OpenWeather API"],
-        image: "assets/projects/smart.png",
-        video: "", // ← put the demo video here (assets/projects/smarthome.mp4 or a YouTube/Drive link)
-        code: "https://github.com/shlmt/SmartHouse"
-      },
-      {
-        id: "chat", line: "free", name: { he: "אפליקציית צ'אט", en: "Chat App" },
-        role: { he: "Front End", en: "Front End" },
-        desc: {
-          he: "צ'אט רספונסיבי עם התחברות דרך Google ו-GitHub, שליחת קבצים, הקלטה קולית ושיחה עם צ'אטבוט.",
-          en: "A responsive chat with Google & GitHub sign-in, file sharing, voice recording and a chatbot."
-        },
-        stack: ["Angular", "Firebase", "Firestore", "Angular Material", "Gemini API", "Unit Tests"],
-        image: "assets/projects/chat.png",
-        demo: "https://chatangularfirebase.onrender.com/",
-        code: "https://github.com/shlmt/chatApp"
       }
     ],
     more: [
-      { name: "Guy", desc: { he: "סוכן קוד שרץ ב-CLI.", en: "A CLI coding agent." }, stack: ["Python", "pydantic-ai", "prompt-toolkit", "rich"], code: "https://github.com/shlmt/Guy" },
-      { name: "FlightsAngular", desc: { he: "תכנון טיסות דרך ממשק משתמש וצ'אטבוט AI.", en: "Flight planning through a UI and an AI chatbot." }, stack: ["Angular 19", "PrimeNG", "Tailwind"], code: "https://github.com/shlmt/FlightsAngular" },
-      { name: "solar-calculator", desc: { he: "פיתוח ללקוח: מחשבון שווי גג להקמת מערכת סולארית.", en: "Built for a client: a roof-value calculator for solar systems." }, stack: ["HTML", "CSS", "JavaScript"], demo: "https://solar-calculator-09gk.onrender.com/", code: "https://github.com/shlmt/solar-calculator" },
       { name: "WebApi_Shop", desc: { he: "REST API ב-.NET בארכיטקטורת שכבות, עם בדיקות יחידה ואינטגרציה.", en: "A layered .NET REST API with unit & integration tests." }, stack: ["ASP.NET Core", "Entity Framework", "SQL Server", "AutoMapper", "Swagger"], code: "https://github.com/shlmt/WebApi_Shop" },
+      { name: "Guy", desc: { he: "סוכן קוד שרץ ב-CLI.", en: "A CLI coding agent." }, stack: ["Python", "pydantic-ai", "prompt-toolkit", "rich"], code: "https://github.com/shlmt/Guy" },
+      { name: "solar-calculator", desc: { he: "פיתוח ללקוח: מחשבון שווי גג להקמת מערכת סולארית.", en: "Built for a client: a roof-value calculator for solar systems." }, stack: ["HTML", "CSS", "JavaScript"], demo: "https://solar-calculator-09gk.onrender.com/", code: "https://github.com/shlmt/solar-calculator" },
       { name: "emotions-detector", desc: { he: "תוסף Chrome לזיהוי רגשות עם face-api.js.", en: "A Chrome extension for emotion detection with face-api.js." }, stack: ["JavaScript", "face-api.js", "Chrome Extension"], code: "https://github.com/shlmt/emotions-detector-emoji-selector" },
-      { name: "HtmlCrawler", desc: { he: "ספריית C# לפענוח HTML ושאילתות לפי CSS selectors.", en: "A C# library for HTML parsing and CSS-selector queries." }, stack: ["C#", ".NET", "Regex"], code: "https://github.com/shlmt/HtmlCrawler" }
+      { name: "typed-route-params-express", desc: { he: "עטיפה ל-Express שמוסיפה טיפוסים לפרמטרים בנתיב, עם הסקת טיפוסים בקומפילציה והמרה בזמן ריצה.", en: "A typed wrapper for Express route params: compile-time type inference and runtime conversion." }, stack: ["TypeScript", "Express", "Node.js"], code: "https://github.com/shlmt/typed-route-params-express" },
+      { name: "bmi-calculator-app", desc: { he: "מחשבון BMI שנבנה מתוך עיצוב Figma בעזרת Figma MCP.", en: "A BMI calculator built from a Figma design using Figma MCP." }, stack: ["React", "TypeScript", "Figma MCP"], code: "https://github.com/shlmt/bmi-calculator-app" }
     ]
   },
 
