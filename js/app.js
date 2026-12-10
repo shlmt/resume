@@ -904,15 +904,16 @@ ${P("}")}`;
   const allProjects = () => [...C.projects.featured.map((p) => ({ id: p.id, name: t(p.name), url: p.demo || p.code })), ...C.projects.more.map((m) => ({ id: m.name.toLowerCase(), name: m.name, url: m.demo || m.code }))];
   const COMMANDS = {
     help: () => tprint(
-`<span class="ok">commands</span>
+`<span class="ok">available commands</span>
   <span class="a">whoami</span>          about me
-  <span class="a">ls</span>              projects (branches)
-  <span class="a">open</span> &lt;name&gt;     open a project — e.g. open ichurit
-  <span class="a">git log</span>         the route
+  <span class="a">ls</span>              list projects (branches)
+  <span class="a">open</span> &lt;branch&gt;   open a project, e.g. open ichurit
+  <span class="a">git log</span>         career history
   <span class="a">skills</span>          cat package.json
   <span class="a">contact</span>         how to reach me
-  <span class="a">kommit</span>          generate a commit message
+  <span class="a">kommit</span>          generate a commit message ✨
   <span class="a">lang</span> he|en      switch language
+  <span class="a">share</span>           copy a link to this site
   <span class="a">clear</span> · <span class="a">exit</span>
 <span class="d">psst… there are hidden commands too.</span>`),
     whoami: () => { tprint(`<span class="ok"><bdi>${esc(t(C.profile.name))}</bdi></span> — <bdi>${esc(t(C.profile.roles[0]))}</bdi>`); tprint(prose(t(C.profile.about))); },
@@ -940,6 +941,7 @@ ${P("}")}`;
     },
     kommit: () => tprint(`<span class="ok">✔ kommiter suggests:</span> ${esc(KOMMITS[(Math.random() * KOMMITS.length) | 0])}`),
     lang: (arg) => { if (arg === "he" || arg === "en") { setLang(arg); tprint(`lang → ${arg}`, "ok"); } else tprint("usage: lang he|en", "d"); },
+    share: () => { shareLink(); tprint("link copied ✓", "ok"); },
     clear: () => ($("#termOut").innerHTML = ""),
     exit: () => closeTerm(),
     sudo: (arg) => {
@@ -968,16 +970,14 @@ ${P("}")}`;
   function openTerm() {
     $("#terminal").hidden = false;
     unlock("hacker");
-    if (!$("#termOut").childElementCount) tprint(`<span class="ok">shulamit@route</span> — type <span class="a">help</span>, or tap a command below.`);
-    if (!isTouch) setTimeout(() => $("#termIn").focus(), 30);
+    if (!$("#termOut").childElementCount) tprint(`<span class="ok">Welcome to shulamit-os v2025</span> — type <span class="a">help</span> to start.`);
+    setTimeout(() => $("#termIn").focus(), 30);
   }
   function closeTerm() { $("#terminal").hidden = true; }
   function bindTerminal() {
     $("#termBtn").onclick = openTerm;
     $("#termClose").onclick = closeTerm;
     $("#terminal").addEventListener("click", (e) => { if (e.target.id === "terminal") closeTerm(); });
-    $("#termQuick").innerHTML = ["help", "whoami", "ls", "git log", "contact", "kommit", "sudo hire-shulamit"].map((c) => `<button>${c}</button>`).join("");
-    $$("#termQuick button").forEach((b) => b.addEventListener("click", () => runCmd(b.textContent)));
     $("#termIn").addEventListener("keydown", (e) => {
       if (e.key === "Enter") { runCmd(e.target.value); e.target.value = ""; }
       else if (e.key === "ArrowUp") { term.idx = Math.max(0, term.idx - 1); e.target.value = term.hist[term.idx] || ""; e.preventDefault(); }

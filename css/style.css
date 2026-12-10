@@ -347,7 +347,7 @@ footer p { margin: 4px 0; } footer .dim { color: var(--dim); }
 
 /* ============ modals: terminal, achievements, video ============ */
 .modal { position: fixed; inset: 0; z-index: 800; display: grid; place-items: center; padding: 16px; background: rgba(20,18,15,.45); backdrop-filter: blur(4px); }
-.term-box { width: min(760px, 100%); height: min(540px, 82vh); display: flex; flex-direction: column; }
+.term-box { width: min(760px, 100%); height: min(520px, 80vh);display: flex; flex-direction: column; }
 .term-box .win-bar button { margin-inline-start: auto; background: none; border: 0; color: var(--dim); min-width: 32px; min-height: 32px; font-size: 15px; }
 #termOut { flex: 1; overflow-y: auto; padding: 14px 18px 0; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
 #termOut a { color: var(--cyan); }
@@ -355,9 +355,6 @@ footer p { margin: 4px 0; } footer .dim { color: var(--dim); }
 #termOut .he { direction: rtl; text-align: right; unicode-bidi: plaintext; font-family: var(--sans); }
 #termOut .glog { white-space: normal; }
 #termOut bdi { unicode-bidi: isolate; }
-.term-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 18px 0; }
-.term-quick button { font: 12px var(--mono); padding: 5px 11px; min-height: 32px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--text); }
-.term-quick button:hover { border-color: var(--mint); color: var(--mint); }
 .term-line { display: flex; gap: 10px; padding: 12px 18px 16px; font-size: 13.5px; }
 .prompt { color: var(--mint); white-space: nowrap; } .prompt b { color: var(--cyan); }
 #termIn { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); font: inherit; font-size: 16px; caret-color: var(--mint); }
@@ -505,9 +502,9 @@ body.glitch main { animation: glitch .25s steps(2) 6; }
 
   /* sheets instead of floating windows */
   .modal { padding: 0; place-items: end stretch; }
-  .term-box { width: 100%; height: 86svh; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); }
-  .term-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-  .term-quick button { flex: none; min-height: 42px; }
+  /* typing only: the terminal opens at the top, so the phone keyboard never covers the prompt */
+  #terminal { place-items: start stretch; }
+  .term-box { width: 100%; height: 55svh; border-radius: 0 0 18px 18px; }
   #termOut { font-size: 12.5px; }
   #achvList { gap: 12px 10px; line-height: 1.35; }
   #achvList li { gap: 8px; align-items: flex-start; }
