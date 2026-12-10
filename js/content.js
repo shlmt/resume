@@ -287,6 +287,7 @@ window.PORTFOLIO = {
       merge: { title: "בואו נעשה merge", sub: "משהו בצוות שלכם מתנגש. רק פתרון אחד מתקמפל.", current: "Accept Current Change", incoming: "Accept Incoming Change", both: "Accept Both",
         currentNope: "בטוחים? ה-build עדיין אדום.", bothNope: "TypeError: Cannot hire undefined — try Incoming", resolved: "הקונפליקט נפתר. כך מגיעים אליי:", saveContact: "שמירה באנשי קשר", whatsapp: "שליחת הודעה" },
       copy: "העתקה", copied: "הועתק", share: "שיתוף", shared: "הקישור הועתק",
+      peek: { hint: "פסס… למעלה יש טרמינל", done: "כבר הייתם שם? נסו sudo" },
       terminalHint: "טרמינל: Ctrl+K", achievements: "הישגים", unlocked: "הישג נפתח",
       footer: "נבנה ב-commit אחד גדול של אהבה. אין cookies, יש easter eggs.", skip: "דלג ←", close: "סגירה"
     },
@@ -305,6 +306,7 @@ window.PORTFOLIO = {
       merge: { title: "Let's merge", sub: "Your team has a conflict. Only one resolution compiles.", current: "Accept Current Change", incoming: "Accept Incoming Change", both: "Accept Both",
         currentNope: "Sure? The build is still red.", bothNope: "TypeError: Cannot hire undefined — try Incoming", resolved: "Conflict resolved. Here's how to reach me:", saveContact: "Save contact", whatsapp: "Send a message" },
       copy: "Copy", copied: "Copied", share: "Share", shared: "Link copied",
+      peek: { hint: "psst… there's a terminal up there", done: "Been there? Try sudo" },
       terminalHint: "Terminal: Ctrl+K", achievements: "Achievements", unlocked: "Achievement unlocked",
       footer: "Built in one big commit of love. No cookies, plenty of easter eggs.", skip: "skip →", close: "Close"
     }

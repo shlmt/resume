@@ -43,6 +43,38 @@
     </div>
   </header>
 
+  <!-- the conductor: slides in from the edge mid-scroll and points at the terminal button -->
+  <button id="peek" type="button" tabindex="-1">
+    <span class="peek-flip">
+      <svg viewBox="0 0 150 170" aria-hidden="true">
+        <g class="pk-feet"><ellipse cx="46" cy="151" rx="11" ry="6" /><ellipse cx="80" cy="151" rx="11" ry="6" /></g>
+        <circle class="pk-body" cx="62" cy="100" r="48" />
+        <circle class="pk-ring" cx="62" cy="100" r="40" />
+        <g class="pk-cap">
+          <path class="pk-crown" d="M30 62 Q34 34 62 32 Q92 32 96 62 Z" />
+          <path class="pk-band" d="M31 54 Q62 47 95 54 L96 62 Q62 55 30 62 Z" />
+          <circle class="pk-badge" cx="62" cy="43" r="4.5" />
+          <path class="pk-brim" d="M26 63 Q62 55 104 66" />
+        </g>
+        <g class="pk-eyes">
+          <ellipse class="pk-white" cx="51" cy="88" rx="7" ry="8" /><ellipse class="pk-white" cx="75" cy="88" rx="7" ry="8" />
+          <g class="pk-pupils"><circle cx="51" cy="88" r="3.6" /><circle cx="75" cy="88" r="3.6" /></g>
+        </g>
+        <circle class="pk-cheek" cx="41" cy="104" r="5" /><circle class="pk-cheek" cx="85" cy="104" r="5" />
+        <path class="pk-smile" d="M55 108 Q63 116 71 108" />
+        <ellipse class="pk-oh" cx="63" cy="111" rx="4" ry="5" />
+        <circle id="peekShoulder" cx="104" cy="104" r="0.5" fill="none" />
+        <g id="peekArm">
+          <path class="pk-limb" d="M102 104 L132 104" />
+          <path class="pk-limb-in" d="M102 104 L132 104" />
+          <path class="pk-finger" d="M138 101 L152 101" />
+          <circle class="pk-hand" cx="137" cy="104" r="7.5" />
+        </g>
+      </svg>
+    </span>
+    <span class="peek-bubble mono"><b></b><small dir="ltr" class="desk-only">Ctrl+K</small></span>
+  </button>
+
   <main>
     <!-- HERO -->
     <section id="hero">

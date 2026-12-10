@@ -703,7 +703,7 @@ ${P("}")}`;
     const cards = [
       { ic: "mail", k: "email", v: L.email, href: `mailto:${L.email}`, copy: L.email, c: "#6fe3a1", ltr: true },
       { ic: "phone", k: "phone", v: L.phone, href: `tel:${L.phoneIntl || L.phone}`, copy: L.phone, c: "#9ec5ff", ltr: true },
-      { ic: "chat", k: "whatsapp", v: ui("merge.whatsapp"), href: `https://wa.me/${(L.phoneIntl || "").replace(/\D/g, "")}`, c: "#6fe3a1" },
+      // { ic: "chat", k: "whatsapp", v: ui("merge.whatsapp"), href: `https://wa.me/${(L.phoneIntl || "").replace(/\D/g, "")}`, c: "#6fe3a1" },
       { ic: "branch", k: "github", v: "@" + L.githubHandle, href: L.github, c: "#c3a6ff", ltr: true },
       L.leetcode && { ic: "code", k: "leetcode", v: "@" + L.leetcode.replace(/\/+$/, "").split("/").pop(), href: L.leetcode, c: "#ffd27a", ltr: true },
       t(L.cv) && { ic: "doc", k: "cv", v: "PDF", href: t(L.cv), c: "#ff9e8a", ltr: true },
@@ -970,6 +970,7 @@ ${P("}")}`;
   function openTerm() {
     $("#terminal").hidden = false;
     unlock("hacker");
+    renderPeek();
     if (!$("#termOut").childElementCount) tprint(`<span class="ok">Welcome to shulamit-os v2025</span> — type <span class="a">help</span> to start.`);
     setTimeout(() => $("#termIn").focus(), 30);
   }
@@ -984,6 +985,68 @@ ${P("}")}`;
       else if (e.key === "ArrowDown") { term.idx = Math.min(term.hist.length, term.idx + 1); e.target.value = term.hist[term.idx] || ""; }
       else if (e.key === "Tab") { e.preventDefault(); const m = Object.keys(COMMANDS).find((k) => k.startsWith(e.target.value)); if (m) e.target.value = m + " "; }
     });
+  }
+
+  /* ---------------- the conductor ----------------
+     Scroll position decides how far it leans in (scrubbed, with an overshoot),
+     scroll speed makes it wobble, and the arm always aims at #termBtn. */
+  function bindPeek() {
+    const el = $("#peek");
+    if (!hasGsap || !window.ScrollTrigger || reduced) { el.remove(); return; }
+    const svg = $("svg", el), arm = $("#peekArm"), pupils = $(".pk-pupils", el), shoulder = $("#peekShoulder"), btn = $("#termBtn");
+    const st = { p: 0, wob: 0 };
+    let wobTarget = 0, raf = 0;
+    const SX = 104, SY = 104; // shoulder, in svg units
+
+    function render(time) {
+      const p = st.p;
+      el.style.visibility = p > 0.002 ? "visible" : "hidden";
+      if (p <= 0.002) return;
+      const b = btn.getBoundingClientRect();
+      const right = b.left + b.width / 2 > innerWidth / 2;
+      el.classList.toggle("right", right);
+      el.style.transform = `translate3d(${(right ? 1 : -1) * (100 - 82 * p)}%,0,0)`;
+      const lean = -32 * (1 - p) + st.wob;
+      svg.style.transform = `rotate(${lean}deg)`;
+      // aim: screen angle to the button, brought back into the (maybe mirrored, leaning) svg frame
+      const s = shoulder.getBoundingClientRect();
+      const th = (Math.atan2(b.top + b.height / 2 - s.top, b.left + b.width / 2 - s.left) * 180) / Math.PI;
+      let a = right ? 180 - th - lean : th - lean;
+      a = ((a + 540) % 360) - 180;
+      a = clamp(a, -110, 25) + (p > 0.9 ? Math.sin(time / 230) * 3.5 : 0);
+      arm.setAttribute("transform", `rotate(${a.toFixed(2)} ${SX} ${SY})`);
+      const r = (a * Math.PI) / 180;
+      pupils.setAttribute("transform", `translate(${(Math.cos(r) * 2.6).toFixed(2)} ${(Math.sin(r) * 2.6).toFixed(2)})`);
+      el.classList.toggle("oh", Math.abs(st.wob) > 7);
+      el.classList.toggle("talk", p > 0.85 && Math.abs(st.wob) < 7);
+    }
+    function loop(time) {
+      raf = 0;
+      wobTarget *= 0.9;
+      st.wob += (wobTarget - st.wob) * 0.14;
+      render(time);
+      if (st.p > 0.002 || Math.abs(st.wob) > 0.05) raf = requestAnimationFrame(loop);
+    }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+
+    gsap.timeline({
+      defaults: { ease: "none" },
+      onUpdate: kick,
+      scrollTrigger: {
+        trigger: "#projects", start: "top 70%", end: "bottom 30%", scrub: 0.6,
+        onUpdate: (self) => { wobTarget = clamp(self.getVelocity() / 140, -16, 16); kick(); },
+      },
+    })
+      .to(st, { p: 1, duration: 1, ease: "back.out(2.2)" })
+      .to(st, { p: 1, duration: 1.4 })
+      .to(st, { p: 0, duration: 0.9, ease: "back.in(1.6)" });
+
+    el.addEventListener("click", () => { openTerm(); el.classList.remove("talk"); });
+    el.addEventListener("pointerenter", () => { wobTarget = 10; kick(); });
+  }
+  function renderPeek() {
+    const b = $("#peek .peek-bubble b");
+    if (b) b.textContent = ui(got.has("hacker") ? "peek.done" : "peek.hint");
   }
 
   /* ---------------- share ---------------- */
@@ -1063,6 +1126,7 @@ ${P("}")}`;
     if (merged) { $(".conflict-actions").hidden = true; $(".merging").textContent = "MERGED"; }
     renderContact();
     renderAchv();
+    renderPeek();
     requestAnimationFrame(() => { layoutRoute(); animateIn(); window.ScrollTrigger?.refresh(); });
     if (first) {
       lottieInto($("#signal"), "signal", { loop: true, still: 70 });
@@ -1136,6 +1200,7 @@ ${P("}")}`;
   bindTerminal();
   bindField();
   bindSpy();
+  bindPeek();
   boot().then(() => {
     renderAll(true);
     setTimeout(() => unlock("clone"), 1600);

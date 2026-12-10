@@ -95,6 +95,39 @@ html[dir="rtl"] #progress span { margin-inline-start: 0; }
 .lang button.on { background: var(--ink); color: var(--paper); }
 @media (max-width: 880px) { #nav { display: none; } }
 
+/* ============ the conductor (peeks in mid-scroll, points at the terminal) ============ */
+#peek { position: fixed; inset-block-start: 74px; left: 0; z-index: 45; width: 150px; padding: 0; border: 0; background: none; cursor: pointer; visibility: hidden; will-change: transform; -webkit-tap-highlight-color: transparent; }
+#peek.right { left: auto; right: 0; }
+.peek-flip { display: block; }
+#peek.right .peek-flip { transform: scaleX(-1); }
+#peek svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 30% 90%; }
+.pk-body, .pk-hand, .pk-white { fill: var(--card); stroke: var(--ink); stroke-width: 3.5; }
+.pk-white { stroke-width: 2.5; }
+.pk-ring { fill: none; stroke: var(--l-main); stroke-width: 6; }
+.pk-feet, .pk-crown, .pk-pupils { fill: var(--ink); }
+.pk-band { fill: var(--l-main); }
+.pk-badge { fill: var(--l-teach); stroke: var(--ink); stroke-width: 2; }
+.pk-brim { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+.pk-cheek { fill: var(--l-pink); opacity: .3; }
+.pk-smile { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.pk-oh { fill: var(--ink); display: none; }
+#peek.oh .pk-smile { display: none; } #peek.oh .pk-oh { display: block; }
+.pk-limb { stroke: var(--ink); stroke-width: 11; stroke-linecap: round; }
+.pk-limb-in { stroke: var(--card); stroke-width: 4.5; stroke-linecap: round; }
+.pk-finger { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+.pk-eyes { transform-box: fill-box; transform-origin: center; animation: pk-blink 4.6s infinite; }
+@keyframes pk-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.peek-bubble { position: absolute; inset-block-start: 98px; left: 88%; display: grid; gap: 2px; width: max-content; max-width: 210px; padding: 8px 12px; text-align: start; font-size: 12.5px; line-height: 1.35; color: var(--ink); background: var(--card); border: 2px solid var(--ink); border-radius: 12px 12px 12px 3px; opacity: 0; transform: translateY(6px) scale(.9); transform-origin: 0 100%; transition: opacity .25s, transform .3s cubic-bezier(.2,.9,.3,1.4); pointer-events: none; }
+#peek.right .peek-bubble { left: auto; right: 88%; border-radius: 12px 12px 3px 12px; transform-origin: 100% 100%; }
+.peek-bubble b { font-weight: 800; }
+.peek-bubble small { color: var(--muted); font-size: 11px; }
+#peek.talk .peek-bubble { opacity: 1; transform: none; }
+#peek:focus-visible { outline: none; }
+@media (max-width: 820px) {
+  #peek { width: 108px; inset-block-start: 62px; }
+  .peek-bubble { inset-block-start: 70px; font-size: 12px; max-width: 170px; }
+}
+
 /* ============ hero ============ */
 #hero { position: relative; min-height: 100svh; padding: 100px 5vw 32px; display: flex; flex-direction: column; gap: 10px; z-index: 1; }
 .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
