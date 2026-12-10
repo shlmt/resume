@@ -51,15 +51,7 @@
         <span class="hero-top-end"><span id="signal" aria-hidden="true"></span><span id="heroLines" class="line-badges"></span></span>
       </div>
       <div class="hero-row">
-        <h1 id="heroName"><span class="n1"></span><span class="n2"></span></h1>
-        <figure class="window screen" data-train-window>
-          <video id="windowVideo" autoplay muted loop playsinline preload="metadata" poster="assets/bg-poster.jpg">
-            <source src="assets/bg-loop.webm" type="video/webm" />
-            <source src="assets/bg-loop.mp4" type="video/mp4" />
-          </video>
-          <figcaption class="mono" data-i18n="window"></figcaption>
-        </figure>
-      </div>
+      <h1 id="heroName"><span class="n1"></span><span class="n2"></span></h1>
       <div class="hero-mid">
         <p class="role" id="heroRole"></p>
         <div class="hero-side">
@@ -67,16 +59,12 @@
           <a href="#route" class="ride"><span class="train" aria-hidden="true"></span><span data-i18n="ctaLog"></span></a>
         </div>
       </div>
+      </div>
       <div class="map-wrap"><svg id="heroMap" role="img" aria-label="career map"></svg></div>
     </section>
 
-    <!-- ROUTE: git log graph, work on one side and learning on the other -->
-    <section id="route" class="section">
-      <div class="sec-head">
-        <h2 class="mono" dir="ltr">git log --graph</h2>
-        <p data-i18n="route.title"></p>
-        <span class="sec-sub" data-i18n="route.sub"></span>
-      </div>
+    <!-- ABOUT -->
+    <section id="about" class="section">
       <div class="about-row">
         <div class="about-file">
           <div class="file-tab mono" dir="ltr">📄 <span data-i18n="about"></span></div>
@@ -86,6 +74,15 @@
           <div class="win-bar"><i></i><i></i><i></i><span>zsh — shulamit</span></div>
           <pre id="gitStatus"></pre>
         </div>
+      </div>
+    </section>
+
+    <!-- ROUTE: git log graph, work on one side and learning on the other -->
+    <section id="route" class="section">
+      <div class="sec-head">
+        <h2 class="mono" dir="ltr">git log --graph</h2>
+        <p data-i18n="route.title"></p>
+        <span class="sec-sub" data-i18n="route.sub"></span>
       </div>
       <div class="seg" id="routeFilter" role="group">
         <button data-f="all" class="on" data-i18n="route.all"></button>
@@ -119,20 +116,20 @@
 
     <!-- TOOLBOX: one package.json, one tag field -->
     <section id="toolbox" class="section">
-      <div class="sec-head">
-        <h2 class="mono" dir="ltr">cat package.json</h2>
-        <p data-i18n="toolbox.title"></p>
-        <span class="sec-sub" data-i18n="toolbox.sub"></span>
-      </div>
-      <div class="tb-wrap">
+      <div class="tb-intro">
+        <div class="sec-head">
+          <h2 class="mono" dir="ltr">cat package.json</h2>
+          <p data-i18n="toolbox.title"></p>
+          <span class="sec-sub" data-i18n="toolbox.sub"></span>
+        </div>
         <div class="screen pkg mono" dir="ltr">
           <div class="win-bar"><i></i><i></i><i></i><span>package.json</span></div>
           <pre id="pkg"></pre>
         </div>
-        <div class="field-wrap">
-          <div class="seg seg-scroll" id="groupTabs" role="group"></div>
-          <div id="field" role="list"></div>
-        </div>
+      </div>
+      <div class="field-wrap">
+        <div class="seg seg-scroll" id="groupTabs" role="group"></div>
+        <div id="field" role="list"></div>
       </div>
     </section>
   </main>
@@ -203,6 +200,5 @@
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie_light.min.js" defer></script>
   <script src="js/content.js"></script>
   <script src="js/app.js" defer></script>
-  <script type="module" src="js/window3d.js"></script>
 </body>
 </html>

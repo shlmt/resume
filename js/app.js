@@ -274,7 +274,7 @@
         <div class="yr-axis"><span class="yr-tag${g.year === "now" ? " now" : ""}">${esc(label)}</span></div>
         <div class="yr-col" data-side="learn">${g.learn.map(card).join("")}</div>
       </div>`;
-    }).join("") + `<div class="yr root"><span class="root-stop" dir="ltr">0000000 · ${esc(ui("route.start"))}</span></div>`;
+    }).join("") + `<div class="yr root"><div class="root-stop"><span class="root-id" dir="ltr">0000000 · ${esc(ui("route.start"))}</span><div class="root-more"><div><b dir="ltr">${esc(ui("route.initTitle"))}</b><code dir="ltr">${esc(ui("route.initCode"))}</code><p>${rich(ui("route.initMsg"))}</p></div></div></div></div>`;
     $$(".more-btn").forEach((b) => b.addEventListener("click", () => {
       const s = b.closest(".stop");
       const open = s.classList.toggle("open");
@@ -306,7 +306,7 @@
     const sx = ar.left - tr.left + ar.width / 2;
     const y0 = $("#tlRows").offsetTop;
     const rootEl = $(".root-stop");
-    const y1 = rootEl.getBoundingClientRect().top - tr.top + rootEl.offsetHeight / 2;
+    const y1 = rootEl.parentElement.getBoundingClientRect().top - tr.top + 12;
     const stops = $$(".stop").filter((s) => s.offsetParent !== null);
     const items = stops.map((s) => {
       const r = s.getBoundingClientRect();
@@ -335,6 +335,7 @@
     const tilt = matchMedia("(hover: hover)").matches && !reduced;
     $$("#featured .proj").forEach((card) => {
       const move = (e) => {
+        if (card.classList.contains("dragging")) return;
         const r = card.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
         card.style.setProperty("--px", (px * 100).toFixed(1) + "%");
@@ -350,8 +351,97 @@
       card.addEventListener("pointercancel", off);
     });
   }
-  function renderProjects() {
+  /* visitors can swap cards; the choice is kept in their browser until content.js changes the list */
+  const ORDER_KEY = "sf-order";
+  const baseIds = () => C.projects.featured.map((p) => p.id);
+  function orderedProjects() {
     const F = C.projects.featured;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(ORDER_KEY)); } catch {}
+    if (!saved || saved.base !== baseIds().join()) return F;
+    return saved.ids.map((id) => F.find((p) => p.id === id)).filter(Boolean);
+  }
+  function swapCards(a, b) {
+    const cards = $$("#featured .proj");
+    const before = new Map(cards.map((c) => [c, c.getBoundingClientRect()]));
+    const mark = document.createComment("");
+    a.replaceWith(mark); b.replaceWith(a); mark.replaceWith(b);
+    localStorage.setItem(ORDER_KEY, JSON.stringify({ base: baseIds().join(), ids: $$("#featured .proj").map((c) => c.dataset.id) }));
+    if (reduced) return;
+    $$("#featured .proj").forEach((c) => {
+      const from = before.get(c), to = c.getBoundingClientRect();
+      const dx = from.left - to.left, dy = from.top - to.top;
+      if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
+  }
+  /* mouse: grab the card anywhere. touch: grab the colored bar, so swiping the card still scrolls */
+  function bindCardDrag() {
+    const feat = $("#featured");
+    $$(".proj", feat).forEach((card) => {
+      card.addEventListener("dragstart", (e) => e.preventDefault());
+      const grip = $(".grip", card);
+      grip.addEventListener("keydown", (e) => {
+        const step = { ArrowUp: -1, ArrowDown: 1, ArrowRight: lang === "he" ? -1 : 1, ArrowLeft: lang === "he" ? 1 : -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const all = $$(".proj", feat), other = all[all.indexOf(card) + step];
+        if (other) { swapCards(card, other); grip.focus(); }
+      });
+      card.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || e.target.closest("a, button:not(.grip)")) return;
+        if (e.pointerType !== "mouse" && !e.target.closest(".p-bar")) return;
+        const sx = e.clientX, sy = e.clientY, sl = feat.scrollLeft, st = scrollY;
+        let px = sx, py = sy, on = false, target = null, raf = 0;
+        const place = () => {
+          card.style.transform = `translate(${px - sx + feat.scrollLeft - sl}px, ${py - sy + scrollY - st}px) rotate(1.5deg)`;
+          // a forgiving margin, so letting go in the gap between two cards still counts
+          const hit = $$(".proj", feat).find((c) => {
+            if (c === card) return false;
+            const r = c.getBoundingClientRect();
+            return px > r.left - 14 && px < r.right + 14 && py > r.top - 14 && py < r.bottom + 14;
+          }) || null;
+          if (hit !== target) { target?.classList.remove("drop"); hit?.classList.add("drop"); target = hit; }
+        };
+        const edges = () => {
+          if (py < 90) scrollBy({ top: -9, behavior: "instant" });
+          else if (py > innerHeight - 90) scrollBy({ top: 9, behavior: "instant" });
+          if (feat.scrollWidth > feat.clientWidth) {
+            const r = feat.getBoundingClientRect();
+            if (px < r.left + 44) feat.scrollLeft -= 8; else if (px > r.right - 44) feat.scrollLeft += 8;
+          }
+          place();
+          raf = requestAnimationFrame(edges);
+        };
+        const move = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
+          px = ev.clientX; py = ev.clientY;
+          if (!on) {
+            if (Math.hypot(px - sx, py - sy) < 8) return;
+            on = true;
+            card.classList.remove("lit"); card.classList.add("dragging"); feat.classList.add("sorting");
+            getSelection()?.removeAllRanges();
+            raf = requestAnimationFrame(edges);
+          }
+          ev.preventDefault();
+          place();
+        };
+        const up = (ev) => {
+          if (ev.pointerId !== e.pointerId) return;
+          removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+          if (!on) return;
+          cancelAnimationFrame(raf);
+          const drop = ev.type === "pointerup" ? target : null;
+          target?.classList.remove("drop");
+          if (drop) swapCards(card, drop);
+          card.style.transform = "";
+          card.classList.remove("dragging"); feat.classList.remove("sorting");
+        };
+        addEventListener("pointermove", move, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+      });
+    });
+  }
+  function renderProjects() {
+    const F = orderedProjects();
     $("#featured").innerHTML = F.map((p, i) => {
       const color = LINE[p.line] || LINE.main;
       let media;
@@ -365,8 +455,8 @@ $ git merge --no-ff ✨</pre></div>`;
         p.demo ? `<a class="btn-s primary" href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(ui("projects.demo"))} ↗</a>` : "",
         p.code ? `<a class="btn-s" href="${esc(p.code)}" target="_blank" rel="noopener">${esc(ui("projects.code"))}</a>` : ""
       ].join("");
-      return `<article class="proj" style="--c:${color}" data-i="${i}">
-        <div class="p-bar" dir="ltr"><span class="dot"></span><span>feature/${esc(p.id)}</span><span class="merged">merged ✓</span></div>
+      return `<article class="proj${p.big ? " big" : ""}" style="--c:${color}" data-i="${i}" data-id="${esc(p.id)}">
+        <div class="p-bar" dir="ltr"><span class="dot"></span><span>feature/${esc(p.id)}</span><button class="grip" aria-label="${esc(ui("projects.drag"))}" title="${esc(ui("projects.drag"))}"></button></div>
         <div class="p-media">${media}${play}</div>
         <div class="p-body">
           <div class="p-top"><h3>${rich(t(p.name))}</h3>${p.stars ? `<span class="p-stars">★ ${p.stars}</span>` : ""}</div>
@@ -387,6 +477,7 @@ $ git merge --no-ff ✨</pre></div>`;
     const vio = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting && !reduced) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: 0.4 });
     $$("#featured video").forEach((v) => vio.observe(v));
     bindCardLight();
+    bindCardDrag();
     $("#featDots").innerHTML = F.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("");
 
     $("#moreList").innerHTML = C.projects.more.map((m) => `<li>
@@ -417,8 +508,7 @@ $ git merge --no-ff ✨</pre></div>`;
   /* ---------------- toolbox: package.json + physics field ---------------- */
   let toolFilter = "all";
   function renderToolbox() {
-    const P = (s) => `<span class="p">${s}</span>`, K = (s) => `<span class="k">"${esc(s)}"</span>`, S = (s) => `<span class="s">"${esc(s)}"</span>`, N = (n) => `<span class="n">${n}</span>`;
-    const deps = C.skills.map((g, i) => `    <button class="gk" data-g="${g.key}" style="--c:${LINE[g.color]}"><i></i>"${esc(g.key)}"</button>${P(":")} ${N(g.items.length)}${i < C.skills.length - 1 ? P(",") : ""}`).join("\n");
+    const P = (s) => `<span class="p">${s}</span>`, K = (s) => `<span class="k">"${esc(s)}"</span>`, S = (s) => `<span class="s">"${esc(s)}"</span>`;
     $("#pkg").innerHTML =
 `${P("{")}
   ${K("name")}${P(":")} ${S("shulamit-friedman")}${P(",")}
@@ -426,20 +516,16 @@ $ git merge --no-ff ✨</pre></div>`;
     ${K("dev")}${P(":")} ${S("curiosity --watch")}${P(",")}
     ${K("build")}${P(":")} ${S("ship --to production")}${P(",")}
     ${K("test")}${P(":")} ${S("tdd --always")}
-  ${P("},")}
-  ${K("dependencies")}${P(": {")}
-${deps}
   ${P("}")}
 ${P("}")}`;
     $("#groupTabs").innerHTML = `<button data-g="all">${esc(ui("toolbox.all"))}</button>` +
       C.skills.map((g) => `<button data-g="${g.key}">${esc(ui("toolbox.groups." + g.key))}</button>`).join("");
-    $$("#pkg .gk, #groupTabs button").forEach((b) => b.addEventListener("click", () => setToolFilter(toolFilter === b.dataset.g ? "all" : b.dataset.g)));
+    $$("#groupTabs button").forEach((b) => b.addEventListener("click", () => setToolFilter(toolFilter === b.dataset.g ? "all" : b.dataset.g)));
     buildField();
     setToolFilter(toolFilter);
   }
   function setToolFilter(g) {
     toolFilter = g;
-    $$("#pkg .gk").forEach((b) => b.classList.toggle("on", b.dataset.g === g));
     $$("#groupTabs button").forEach((b) => b.classList.toggle("on", b.dataset.g === g));
     field.nodes.forEach((n) => n.el.classList.toggle("dim", g !== "all" && n.group !== g));
   }
@@ -632,6 +718,7 @@ ${P("}")}`;
   function resolveMerge(scroll = true) {
     if (merged) return;
     merged = true;
+    $(".conflict-actions .nudge")?.classList.remove("nudge");
     renderConflict(true);
     $("#conflictMsg").textContent = "";
     $(".conflict-actions").hidden = true;
@@ -643,6 +730,33 @@ ${P("}")}`;
     confetti(r.left + r.width / 2, r.top + r.height / 2);
     if (hasGsap && !reduced) gsap.from(".cc", { y: 30, autoAlpha: 0, stagger: 0.07, duration: 0.6, ease: "power3.out", delay: 0.3 });
     if (scroll) setTimeout(() => $("#mergeAnim").scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+  }
+  /* lingering at the end, or pushing past it, circles the button that reveals the contact details */
+  function bindNudge() {
+    const btn = $('.conflict-actions [data-act="incoming"]');
+    const atEnd = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
+    let dwell = 0, pushes = 0, lastPush = 0, touchY = null;
+    const show = () => {
+      if (merged || btn.classList.contains("nudge")) return;
+      btn.classList.add("nudge");
+      const r = btn.getBoundingClientRect();
+      if (r.top < 80 || r.bottom > innerHeight - 80) btn.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    const push = () => {
+      const now = performance.now();
+      if (merged || !atEnd() || now - lastPush < 350) return; // one trackpad swipe counts once
+      pushes = now - lastPush > 4000 ? 1 : pushes + 1;
+      lastPush = now;
+      if (pushes >= 3) show();
+    };
+    addEventListener("wheel", (e) => { if (e.deltaY > 0) push(); }, { passive: true });
+    addEventListener("keydown", (e) => { if (["ArrowDown", "PageDown", "End", " "].includes(e.key)) push(); });
+    addEventListener("touchstart", (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+    addEventListener("touchend", (e) => { if (touchY !== null && touchY - e.changedTouches[0].clientY > 40) push(); touchY = null; }, { passive: true });
+    new IntersectionObserver(([e]) => {
+      clearTimeout(dwell);
+      if (e.isIntersecting) dwell = setTimeout(show, 9000);
+    }, { rootMargin: "0px 0px -25% 0px" }).observe($("#conflict"));
   }
   function bindConflict() {
     $$(".conflict-actions button").forEach((b) => b.addEventListener("click", () => {
@@ -662,7 +776,10 @@ ${P("}")}`;
     { id: "hacker", ic: "⌨️", he: ["האקרים", "פתחתם את הטרמינל"], en: ["Hacker", "Opened the terminal"] },
     { id: "sudo", ic: "🧙", he: ["sudo", "הרצתם פקודת סופר-יוזר"], en: ["sudo", "Ran a superuser command"] },
     { id: "merge", ic: "🔀", he: ["Merged!", "פתרתם את הקונפליקט"], en: ["Merged!", "Resolved the merge conflict"] },
-    { id: "konami", ic: "🎮", he: ["Old School", "↑↑↓↓←→←→BA"], en: ["Old School", "↑↑↓↓←→←→BA"] }
+    { id: "share", ic: "📣", he: ["שגרירים", "שיתפתם את האתר"], en: ["Ambassador", "Shared the site"] },
+    { id: "konami", ic: "🎮",
+      he: ["קוד סודי", isTouch ? "הקישו 5 פעמים מהר על השם בראש העמוד" : "הקלידו במקלדת: \u2066↑ ↑ ↓ ↓ ← → ← → B A\u2069"],
+      en: ["Secret code", isTouch ? "Tap the name at the top 5 times, fast" : "Type on your keyboard: ↑ ↑ ↓ ↓ ← → ← → B A"] }
   ];
   const got = new Set(JSON.parse(localStorage.getItem("sf-achv") || "[]"));
   function renderAchv() {
@@ -848,6 +965,7 @@ ${P("}")}`;
 
   /* ---------------- share ---------------- */
   function shareLink() {
+    unlock("share");
     const url = new URL(location.href);
     url.hash = ""; url.search = ""; url.searchParams.set("lang", lang);
     const data = { title: ui("title"), url: url.toString() };
@@ -870,7 +988,9 @@ ${P("}")}`;
       $("#tlClipRect")?.setAttribute("height", headY);
       $("#tlTrain")?.setAttribute("transform", `translate(${route.spineX} ${headY})`);
       route.ys.forEach((y, k) => route.nodes[k]?.classList.toggle("on", headY >= y - 2));
-      if (headY >= route.y1 - 2) unlock("history");
+      const arrived = headY >= route.y1 - 2;
+      $(".root-stop")?.classList.toggle("arrived", arrived);
+      if (arrived) unlock("history");
     });
   }
   function bindSpy() {
@@ -898,7 +1018,7 @@ ${P("}")}`;
     if (!hasGsap || !window.ScrollTrigger || reduced) return;
     gctx?.revert();
     gctx = gsap.context(() => {
-      gsap.utils.toArray(".sec-head, .about-row, .stop, #moreList li, .tb-wrap, #conflict").forEach((el) =>
+      gsap.utils.toArray(".sec-head, .about-row, .stop, #moreList li, .pkg, .field-wrap, #conflict").forEach((el) =>
         gsap.from(el, { y: 26, autoAlpha: 0, duration: 0.7, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
       ScrollTrigger.batch(".proj", { start: "top 92%", once: true, onEnter: (b) => gsap.from(b, { y: 40, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: "power3.out" }) });
     });
@@ -946,6 +1066,7 @@ ${P("}")}`;
       document.documentElement.addEventListener("pointerleave", () => (glow.style.opacity = 0));
     }
 
+    const secret = () => { unlock("konami"); matrix(5000); };
     const konami = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
     let kpos = 0;
     addEventListener("keydown", (e) => {
@@ -954,9 +1075,17 @@ ${P("}")}`;
       if (e.key === "Escape") { closeTerm(); closeVideo(); $("#achvPanel").hidden = true; return; }
       if (!typing && e.key === "`") { e.preventDefault(); openTerm(); return; }
       if (typing) return;
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      // letters are read by physical key, so a Hebrew layout still counts as B and A
+      const k = e.code === "KeyB" ? "b" : e.code === "KeyA" ? "a" : e.key;
       kpos = k === konami[kpos] ? kpos + 1 : k === konami[0] ? 1 : 0;
-      if (kpos === konami.length) { kpos = 0; unlock("konami"); matrix(5000); }
+      if (kpos === konami.length) { kpos = 0; secret(); }
+    });
+    let taps = 0, lastTap = 0;
+    $("#heroName").addEventListener("click", () => {
+      const now = performance.now();
+      taps = now - lastTap < 600 ? taps + 1 : 1;
+      lastTap = now;
+      if (taps === 5) { taps = 0; secret(); }
     });
 
     addEventListener("scroll", onScroll, { passive: true });
@@ -977,6 +1106,7 @@ ${P("}")}`;
   renderI18n();
   bindGlobal();
   bindConflict();
+  bindNudge();
   bindTerminal();
   bindField();
   bindSpy();

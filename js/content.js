@@ -9,7 +9,9 @@
      year:  "now" | 2025 | 2024 ...   (cards with the same year share a row)
      body:  list of { k: label, v: text } — keep the label short
 
-   NEW PROJECT       → add to `projects.featured` (big card) or `projects.more` (list row)
+   NEW PROJECT       → add to `projects.featured` (card) or `projects.more` (list row)
+     big:   true  → an important project, gets a wider card (remove the line to make it regular)
+     order: the order in this list is the order on the site (visitors can drag to swap, for themselves only)
      image: "assets/projects/x.png"
      video: "assets/projects/x.mp4"  OR a YouTube / Google-Drive link  (optional)
 
@@ -223,7 +225,7 @@ window.PORTFOLIO = {
         image: "", code: "https://github.com/shlmt/PublicTransitStopsGIS"
       },
       {
-        id: "smarthome", line: "learn", name: { he: "Smart Home", en: "Smart Home" },
+        id: "smarthome", big: true, line: "learn", name: { he: "Smart Home", en: "Smart Home" },
         role: { he: "Full Stack · זמן אמת", en: "Full Stack · Real-time" },
         desc: {
           he: "דאשבורד אינטראקטיבי לשליטה בזמן אמת במערכות של בית חכם.",
@@ -278,9 +280,8 @@ window.PORTFOLIO = {
       line: "קו 2023 → היום",
       board: { dest: "יעד", platform: "רציף", status: "סטטוס", onTime: "בזמן", boarding: "עולים עכשיו" },
       ride: "עלו לרכבת",
-      window: "הנוף מהחלון",
-      route: { title: "המסלול", sub: "עבודה מימין, לימודים והוראה משמאל. הרכבת נוסעת איתכם.", work: "עבודה", learn: "לימודים והוראה", all: "הכל", more: "פרטים", less: "פחות", now: "היום", start: "Hello, World" },
-      projects: { title: "פרויקטים", sub: "קווים שיצאו לדרך ועשו merge למציאות.", more: "עוד branches", all: "כל ה-repositories ב-GitHub", demo: "דמו חי", code: "קוד", video: "וידאו", stars: "כוכבים" },
+      route: { title: "המסלול", sub: "עבודה מימין, לימודים והוראה משמאל. הרכבת נוסעת איתכם.", work: "עבודה", learn: "לימודים והוראה", all: "הכל", more: "פרטים", less: "פחות", now: "היום", start: "Hello, World", initTitle: "Initial commit", initCode: "print(\"Hello, Python (now coronavirus era)\")", initMsg: "ושם רק התחיל הכיף 😄" },
+      projects: { title: "פרויקטים", sub: "קווים שיצאו לדרך ועשו merge למציאות.", more: "עוד branches", all: "כל ה-repositories ב-GitHub", drag: "גררו כרטיס על כרטיס אחר כדי להחליף ביניהם", demo: "דמו חי", code: "קוד", video: "וידאו", stars: "כוכבים" },
       toolbox: { title: "ארגז הכלים", sub: "בחרו קבוצה כדי לסנן. געו בתגית כדי להגדיל אותה.", all: "הכל",
         groups: { languages: "שפות", frontend: "צד לקוח", backend: "צד שרת", ai: "AI", data: "נתונים", tools: "כלים", core: "יסודות" } },
       merge: { title: "בואו נעשה merge", sub: "משהו בצוות שלכם מתנגש. רק פתרון אחד מתקמפל.", current: "Accept Current Change", incoming: "Accept Incoming Change", both: "Accept Both",
@@ -297,9 +298,8 @@ window.PORTFOLIO = {
       line: "Line 2023 → now",
       board: { dest: "Destination", platform: "Platform", status: "Status", onTime: "On time", boarding: "Boarding now" },
       ride: "Board the train",
-      window: "View from the window",
-      route: { title: "The route", sub: "Work on the left, learning & teaching on the right. The train rides along with you.", work: "Work", learn: "Learning & teaching", all: "All", more: "Details", less: "Less", now: "Now", start: "Hello, World" },
-      projects: { title: "Projects", sub: "Branches that made it into the real world.", more: "More branches", all: "All repositories on GitHub", demo: "Live demo", code: "Code", video: "Video", stars: "stars" },
+      route: { title: "The route", sub: "Work on the left, learning & teaching on the right. The train rides along with you.", work: "Work", learn: "Learning & teaching", all: "All", more: "Details", less: "Less", now: "Now", start: "Hello, World", initTitle: "Initial commit", initCode: "print(\"Hello, Python (coronavirus era)\")", initMsg: "it only got more interesting from there 😄" },
+      projects: { title: "Projects", sub: "Branches that made it into the real world.", more: "More branches", all: "All repositories on GitHub", drag: "Drag a card onto another to swap them", demo: "Live demo", code: "Code", video: "Video", stars: "stars" },
       toolbox: { title: "Toolbox", sub: "Pick a group to filter. Touch a tag to zoom in.", all: "All",
         groups: { languages: "Languages", frontend: "Front end", backend: "Back end", ai: "AI", data: "Data", tools: "Tools", core: "Core" } },
       merge: { title: "Let's merge", sub: "Your team has a conflict. Only one resolution compiles.", current: "Accept Current Change", incoming: "Accept Incoming Change", both: "Accept Both",
