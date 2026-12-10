@@ -3,38 +3,49 @@ import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 
 const W = 1920, H = 1080, TAU = Math.PI * 2;
 const MAIN = '#7CFFB2';
-type Lane = {color: string; y: number; amp: number; ph: number; k: number; branch: number; w: number};
-// Lanes: base y, splitting amplitude (offset from main), phase of the breathing
+type Lane = {color: string; w: number; y: number; a1: number; a2: number; f1: number; f2: number; ph: number; dx: number};
+const NP = 6; // control points per lane
+// Each lane: base y, two sine amplitudes with integer frequencies, phase seed, x wobble
 const LANES: Lane[] = [
-  {color: MAIN, y: 600, amp: 0, ph: 0, k: 1, branch: 0, w: 3},
-  {color: '#8B7CFF', y: 600, amp: -230, ph: 0.0, k: 1, branch: 1, w: 2.5},
-  {color: '#FF6B9A', y: 600, amp: 250, ph: 0.33, k: 1, branch: 1, w: 2.5},
-  {color: '#FFD166', y: 600, amp: -430, ph: 0.55, k: 2, branch: 1, w: 2},
-  {color: '#5CE1FF', y: 600, amp: 420, ph: 0.8, k: 2, branch: 1, w: 2},
-  {color: '#8B7CFF', y: 600, amp: 110, ph: 0.15, k: 3, branch: 1, w: 2},
+  {color: MAIN, w: 3, y: 560, a1: 230, a2: 120, f1: 1, f2: 2, ph: 0.0, dx: 110},
+  {color: '#8B7CFF', w: 2.5, y: 420, a1: 260, a2: 110, f1: 1, f2: 3, ph: 0.17, dx: 130},
+  {color: '#FF6B9A', w: 2.5, y: 700, a1: 250, a2: 130, f1: 2, f2: 1, ph: 0.41, dx: 120},
+  {color: '#FFD166', w: 2, y: 300, a1: 200, a2: 100, f1: 1, f2: 2, ph: 0.63, dx: 100},
+  {color: '#5CE1FF', w: 2, y: 800, a1: 220, a2: 110, f1: 2, f2: 3, ph: 0.82, dx: 120},
+  {color: '#8B7CFF', w: 2, y: 600, a1: 280, a2: 90, f1: 1, f2: 1, ph: 0.29, dx: 140},
 ];
 
-// y-offset of lane at normalized x (0..1) and loop phase t (0..1). Periodic in t.
-const laneY = (l: Lane, x: number, t: number) => {
-  if (l.branch === 0) {
-    return l.y + 26 * Math.sin(TAU * (x * 1.5 + t)) + 14 * Math.sin(TAU * (x * 3 - 2 * t));
-  }
-  // splits & merges: smooth bump envelope that travels with time (wraps seamlessly)
-  const u = (x * l.k + 0.5 * l.ph - t * l.k) ;
-  const env = Math.pow(Math.max(0, 0.5 - 0.5 * Math.cos(TAU * (u - Math.floor(u)))), 1.2);
-  const breathe = 0.85 + 0.15 * Math.sin(TAU * (t + l.ph));
-  const main = laneY(LANES[0], x, t);
-  return main + l.amp * env * breathe * (0.55 + 0.45 * Math.sin(TAU * (x * 0.5 + l.ph)) ** 2 + 0.0);
+const ctrl = (l: Lane, i: number, t: number): [number, number] => {
+  const q = i / (NP - 1);
+  const x = -160 + q * (W + 320) + l.dx * Math.sin(TAU * (t * l.f2 + l.ph * 3 + i * 0.37));
+  const y = l.y
+    + l.a1 * Math.sin(TAU * (t * l.f1 + l.ph + i * 0.19))
+    + l.a2 * Math.sin(TAU * (t * l.f2 + l.ph * 2 + i * 0.43 + 0.3));
+  return [x, y];
+};
+
+// Catmull-Rom point at parameter s in [0,1] along the lane at loop phase t (periodic in t)
+const pointAt = (l: Lane, s: number, t: number): [number, number] => {
+  const pts = Array.from({length: NP}, (_, i) => ctrl(l, i, t));
+  const f = Math.min(Math.max(s, 0), 0.99999) * (NP - 1);
+  const i = Math.floor(f), u = f - i;
+  const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, NP - 1)];
+  const cr = (a: number, b: number, c: number, d: number) =>
+    0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u);
+  return [cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])];
 };
 
 const pathFor = (l: Lane, t: number) => {
-  const N = 80; let d = '';
+  const N = 100; let d = '';
   for (let i = 0; i <= N; i++) {
-    const x = i / N; const px = -40 + x * (W + 80);
-    d += `${i ? 'L' : 'M'}${px.toFixed(1)} ${laneY(l, x, t).toFixed(1)} `;
+    const [x, y] = pointAt(l, i / N, t);
+    d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)} `;
   }
   return d;
 };
+
+const ECHOES = [0, 0.012, 0.024, 0.036];
+const ECHO_OP = [1, 0.35, 0.2, 0.1];
 
 export const BgLoop: React.FC = () => {
   const frame = useCurrentFrame();
@@ -70,12 +81,18 @@ export const BgLoop: React.FC = () => {
         <rect width={W} height={H} fill="url(#glow)" />
         <rect width={W} height={H} fill="url(#dots)" />
         {LANES.map((l, i) => {
-          const d = pathFor(l, t);
           const op = i === 0 ? 0.75 : 0.6;
           return (
             <g key={i} opacity={op * 0.9}>
-              <path d={d} stroke={l.color} strokeWidth={l.w * 4} fill="none" filter="url(#blur)" opacity={0.35} />
-              <path d={d} stroke={l.color} strokeWidth={l.w} fill="none" strokeLinecap="round" opacity={0.8} />
+              {ECHOES.map((e, k) => {
+                const d = pathFor(l, t - e);
+                return (
+                  <g key={k} opacity={ECHO_OP[k]}>
+                    {k === 0 && <path d={d} stroke={l.color} strokeWidth={l.w * 4} fill="none" filter="url(#blur)" opacity={0.3} />}
+                    <path d={d} stroke={l.color} strokeWidth={l.w} fill="none" strokeLinecap="round" opacity={0.8} />
+                  </g>
+                );
+              })}
             </g>
           );
         })}
@@ -85,7 +102,7 @@ export const BgLoop: React.FC = () => {
           return Array.from({length: count}).map((_, n) => {
             const speed = 1; // exactly one lane-length per loop => seamless
             const x = (((n / count + i * 0.13 + t * speed) % 1) + 1) % 1;
-            const px = -40 + x * (W + 80), py = laneY(l, x, t);
+            const [px, py] = pointAt(l, x, t);
             const fade = Math.sin(Math.PI * x) ** 0.6;
             const pulse = 1 + 0.18 * Math.sin(TAU * (t * 2 + n * 0.3 + i * 0.2));
             const r = (i === 0 ? 7 : 5.5) * pulse;
@@ -107,7 +124,7 @@ export const BgLoop: React.FC = () => {
             const segs = [0, 1, 2, 3, 4, 5].map((s) => {
               const x = x0 - s * 0.006;
               if (x < 0) return null;
-              return {px: -40 + x * (W + 80), py: laneY(l, x, t), s};
+              const [px, py] = pointAt(l, x, t); return {px, py, s};
             }).filter(Boolean) as {px: number; py: number; s: number}[];
             const fade = Math.sin(Math.PI * x0);
             return (
