@@ -284,7 +284,7 @@ window.PORTFOLIO = {
       toolbox: { title: "ארגז הכלים", sub: "בחרו קבוצה כדי לסנן. געו בתגית כדי להגדיל אותה.", all: "הכל",
         groups: { languages: "שפות", frontend: "צד לקוח", backend: "צד שרת", ai: "AI", data: "נתונים", tools: "כלים", core: "יסודות" } },
       merge: { title: "בואו נעשה merge", sub: "משהו בצוות שלכם מתנגש. רק פתרון אחד מתקמפל.", current: "Accept Current Change", incoming: "Accept Incoming Change", both: "Accept Both",
-        currentNope: "בטוחים? ה-build עדיין אדום.", bothNope: "TypeError: Cannot hire undefined — נסו את Incoming", resolved: "הקונפליקט נפתר. כך מגיעים אליי:", saveContact: "שמירה באנשי קשר", whatsapp: "שליחת הודעה" },
+        currentNope: "בטוחים? ה-build עדיין אדום.", bothNope: "TypeError: Cannot hire undefined — try Incoming", resolved: "הקונפליקט נפתר. כך מגיעים אליי:", saveContact: "שמירה באנשי קשר", whatsapp: "שליחת הודעה" },
       copy: "העתקה", copied: "הועתק", share: "שיתוף", shared: "הקישור הועתק",
       terminalHint: "טרמינל: Ctrl+K", achievements: "הישגים", unlocked: "הישג נפתח",
       footer: "נבנה ב-commit אחד גדול של אהבה. אין cookies, יש easter eggs.", skip: "דלג ←", close: "סגירה"
