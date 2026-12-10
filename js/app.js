@@ -988,64 +988,69 @@ ${P("}")}`;
   }
 
   /* ---------------- the conductor ----------------
-     Scroll position decides how far it leans in (scrubbed, with an overshoot),
-     scroll speed makes it wobble, and the arm always aims at #termBtn. */
+     A tall figure pivots on a point beyond the screen edge, so it swings in on an arc.
+     Scroll position sets where it wants to be, a spring gets it there (soft overshoot),
+     scroll speed kicks the spring, and the arm always aims at #termBtn. */
   function bindPeek() {
-    const el = $("#peek");
-    if (!hasGsap || !window.ScrollTrigger || reduced) { el.remove(); return; }
-    const svg = $("svg", el), arm = $("#peekArm"), pupils = $(".pk-pupils", el), shoulder = $("#peekShoulder"), btn = $("#termBtn");
-    const st = { p: 0, wob: 0 };
-    let wobTarget = 0, raf = 0;
-    const SX = 104, SY = 104; // shoulder, in svg units
+    const el = $("#peek"), bubble = $("#peekBubble");
+    if (!hasGsap || !window.ScrollTrigger || reduced) { el.remove(); bubble.remove(); return; }
+    const arm = $("#peekArm"), pupils = $(".pk-pupils", el), shoulder = $("#peekShoulder"), head = $("#peekHead"), btn = $("#termBtn");
+    const HIDE = -16, OPEN = 18, SX = 108, SY = 150; // elbow
+    let goal = 0, ang = HIDE, vel = 0, running = false;
 
+    function tick(time, dt) {
+      const k = Math.min(dt, 50) / 16.67;
+      const target = HIDE + goal * (OPEN - HIDE) + (goal > 0.5 ? Math.sin(time * 1.3) * 1.2 * goal : 0);
+      vel += (target - ang) * 0.045 * k;   // stiffness
+      vel *= Math.pow(0.86, k);            // damping: settles with one soft overshoot
+      ang += vel * k;
+      if (goal === 0 && ang < HIDE + 0.4 && Math.abs(vel) < 0.05) { ang = HIDE; vel = 0; stop(); }
+      render(time);
+    }
     function render(time) {
-      const p = st.p;
-      el.style.visibility = p > 0.002 ? "visible" : "hidden";
-      if (p <= 0.002) return;
+      const shown = ang > HIDE + 1.5;
+      el.style.visibility = shown ? "visible" : "hidden";
+      if (!shown) { bubble.classList.remove("on"); return; }
       const b = btn.getBoundingClientRect();
       const right = b.left + b.width / 2 > innerWidth / 2;
       el.classList.toggle("right", right);
-      el.style.transform = `translate3d(${(right ? 1 : -1) * (100 - 82 * p)}%,0,0)`;
-      const lean = -32 * (1 - p) + st.wob;
-      svg.style.transform = `rotate(${lean}deg)`;
-      // aim: screen angle to the button, brought back into the (maybe mirrored, leaning) svg frame
+      bubble.classList.toggle("right", right);
+      el.style.transform = `rotate(${(right ? -ang : ang).toFixed(2)}deg)`;
       const s = shoulder.getBoundingClientRect();
       const th = (Math.atan2(b.top + b.height / 2 - s.top, b.left + b.width / 2 - s.left) * 180) / Math.PI;
-      let a = right ? 180 - th - lean : th - lean;
+      let a = right ? 180 - th - ang : th - ang;
       a = ((a + 540) % 360) - 180;
-      a = clamp(a, -110, 25) + (p > 0.9 ? Math.sin(time / 230) * 3.5 : 0);
+      a = clamp(a, -150, 10) + Math.sin(time * 4.2) * 3 * goal;
       arm.setAttribute("transform", `rotate(${a.toFixed(2)} ${SX} ${SY})`);
       const r = (a * Math.PI) / 180;
       pupils.setAttribute("transform", `translate(${(Math.cos(r) * 2.6).toFixed(2)} ${(Math.sin(r) * 2.6).toFixed(2)})`);
-      el.classList.toggle("oh", Math.abs(st.wob) > 7);
-      el.classList.toggle("talk", p > 0.85 && Math.abs(st.wob) < 7);
+      el.classList.toggle("oh", Math.abs(vel) > 1.6);
+      const h = head.getBoundingClientRect();
+      const bw = bubble.offsetWidth, gap = el.offsetWidth * 0.95;
+      bubble.style.translate = `${Math.round(right ? h.left - gap - bw : h.left + gap)}px ${Math.round(h.top - 6)}px`;
+      bubble.classList.toggle("on", goal > 0.85 && ang > OPEN - 6 && Math.abs(vel) < 0.8);
     }
-    function loop(time) {
-      raf = 0;
-      wobTarget *= 0.9;
-      st.wob += (wobTarget - st.wob) * 0.14;
-      render(time);
-      if (st.p > 0.002 || Math.abs(st.wob) > 0.05) raf = requestAnimationFrame(loop);
-    }
-    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    function start() { if (!running) { running = true; gsap.ticker.add(tick); } }
+    function stop() { running = false; gsap.ticker.remove(tick); }
 
-    gsap.timeline({
-      defaults: { ease: "none" },
-      onUpdate: kick,
-      scrollTrigger: {
-        trigger: "#projects", start: "top 70%", end: "bottom 30%", scrub: 0.6,
-        onUpdate: (self) => { wobTarget = clamp(self.getVelocity() / 140, -16, 16); kick(); },
+    ScrollTrigger.create({
+      trigger: "#projects", start: "top 70%", end: "bottom 30%",
+      onUpdate: (self) => {
+        const q = clamp(Math.min(self.progress, 1 - self.progress) / 0.22, 0, 1);
+        goal = 0.5 - 0.5 * Math.cos(Math.PI * q);          // sine in/out on the way in and out
+        vel += clamp(self.getVelocity() / 1200, -1.8, 1.8);  // flick the page, it sways
+        start();
       },
-    })
-      .to(st, { p: 1, duration: 1, ease: "back.out(2.2)" })
-      .to(st, { p: 1, duration: 1.4 })
-      .to(st, { p: 0, duration: 0.9, ease: "back.in(1.6)" });
+      onToggle: start,
+    });
 
-    el.addEventListener("click", () => { openTerm(); el.classList.remove("talk"); });
-    el.addEventListener("pointerenter", () => { wobTarget = 10; kick(); });
+    const go = () => { openTerm(); bubble.classList.remove("on"); };
+    el.addEventListener("click", go);
+    bubble.addEventListener("click", go);
+    el.addEventListener("pointerenter", () => { vel -= 3; start(); });
   }
   function renderPeek() {
-    const b = $("#peek .peek-bubble b");
+    const b = $("#peekBubble b");
     if (b) b.textContent = ui(got.has("hacker") ? "peek.done" : "peek.hint");
   }
 
