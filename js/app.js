@@ -233,16 +233,35 @@
       </g>`;
     }).join("");
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.innerHTML = `${paths.join("")}<rect id="mTrain" x="-22" y="${yM - 9}" width="44" height="18" rx="9"/>${stations}`;
+    // the route is not over: a dashed continuation runs from the current station to the edge of the screen
+    svg.innerHTML = `<path id="mFuture" style="stroke:${col(0)}"/>${paths.join("")}<rect id="mTrain" x="-22" y="${yM - 9}" width="44" height="18" rx="9"/>${stations}`;
     $$(".m-stop", svg).forEach((g) => g.addEventListener("click", () => {
       const el = g.dataset.k === "root" ? $(".root-stop") : $(`.stop[data-i="${g.dataset.k}"]`);
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
     }));
+    future = { x: X(n - 1), y: yM, rtl };
+    layoutFuture();
+    // the train pokes about 15px past the current station (whose edge is 16.5 units from its center) and turns back
+    const scale = svg.getScreenCTM()?.a || 1;
+    const beyond = X(n - 1) + (rtl ? -1 : 1) * (16.5 + 15 / scale - 22);
     if (!hasGsap || reduced) { $("#mTrain").setAttribute("x", X(n - 1) - 22); return; }
     trainTween?.kill();
     gsap.fromTo($$(".m-line", svg), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: first ? 2 : 0.8, delay: first ? 0.4 : 0, ease: "power2.inOut", stagger: 0.15 });
     gsap.from($$(".m-stop", svg), { scale: 0, autoAlpha: 0, transformOrigin: "center", duration: 0.5, delay: first ? 1 : 0.2, stagger: 0.09, ease: "back.out(2)" });
-    trainTween = gsap.fromTo($("#mTrain"), { attr: { x: X(0) - 22 } }, { attr: { x: X(n - 1) - 22 }, duration: 9, ease: "sine.inOut", repeat: -1, yoyo: true, delay: first ? 2 : 0 });
+    trainTween = gsap.fromTo($("#mTrain"), { attr: { x: X(0) - 22 } }, { attr: { x: beyond - 22 }, duration: 9, ease: "sine.inOut", repeat: -1, yoyo: true, delay: first ? 2 : 0 });
+  }
+
+  let future = null;
+  function layoutFuture() {
+    const svg = $("#heroMap"), path = $("#mFuture"), wrap = $(".map-wrap");
+    const m = svg.getScreenCTM();
+    if (!path || !future || !m) return;
+    // on a phone the map scrolls sideways, so its end is the drawing's own edge plus the padding
+    const scrolls = svg.getBoundingClientRect().width > wrap.clientWidth;
+    const box = (scrolls ? svg : wrap).getBoundingClientRect();
+    const pad = scrolls ? parseFloat(getComputedStyle(wrap).paddingLeft) : 0;
+    const edge = future.rtl ? box.left - pad : box.right + pad;
+    path.setAttribute("d", `M ${future.x} ${future.y} H ${(edge - m.e) / m.a}`);
   }
 
   /* ---------------- route (work / learning map) ---------------- */
@@ -728,8 +747,9 @@ ${P("}")}`;
     unlock("merge");
     const r = $("#conflict").getBoundingClientRect();
     confetti(r.left + r.width / 2, r.top + r.height / 2);
-    if (hasGsap && !reduced) gsap.from(".cc", { y: 30, autoAlpha: 0, stagger: 0.07, duration: 0.6, ease: "power3.out", delay: 0.3 });
-    if (scroll) setTimeout(() => $("#mergeAnim").scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    // a self-cleaning animation: the cards are visible by default, so they can never get stuck hidden
+    if (!reduced) $$(".cc").forEach((c, i) => c.animate([{ opacity: 0, translate: "0 30px" }, { opacity: 1, translate: "0 0" }], { duration: 550, delay: 250 + i * 70, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
+    if (scroll) setTimeout(() => ($("#mergeAnim").offsetHeight ? $("#mergeAnim") : $("#contact")).scrollIntoView({ behavior: "smooth", block: "start" }), 300);
   }
   /* lingering at the end, or pushing past it, circles the button that reveals the contact details */
   function bindNudge() {
@@ -1017,10 +1037,13 @@ ${P("}")}`;
   function animateIn() {
     if (!hasGsap || !window.ScrollTrigger || reduced) return;
     gctx?.revert();
+    // explicit end values + clearProps: elements with CSS transitions must not end half-way
+    const shown = { y: 0, autoAlpha: 1, duration: 0.7, ease: "power3.out", clearProps: "transform,opacity,visibility" };
     gctx = gsap.context(() => {
       gsap.utils.toArray(".sec-head, .about-row, .stop, #moreList li, .pkg, .field-wrap, #conflict").forEach((el) =>
-        gsap.from(el, { y: 26, autoAlpha: 0, duration: 0.7, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
-      ScrollTrigger.batch(".proj", { start: "top 92%", once: true, onEnter: (b) => gsap.from(b, { y: 40, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: "power3.out" }) });
+        gsap.fromTo(el, { y: 26, autoAlpha: 0 }, { ...shown, scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
+      gsap.set(".proj", { y: 40, autoAlpha: 0 });
+      ScrollTrigger.batch(".proj", { start: "top 92%", once: true, onEnter: (b) => gsap.to(b, { ...shown, stagger: 0.08 }) });
     });
   }
 
@@ -1093,7 +1116,7 @@ ${P("}")}`;
     const remeasure = () => { if (field.static) return; field.nodes.forEach((n) => { n.w = n.el.offsetWidth; n.h = n.el.offsetHeight; }); layoutHomes(false); };
     addEventListener("resize", () => {
       clearTimeout(rt);
-      rt = setTimeout(() => { sizeFx(); layoutRoute(); if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; remeasure(); } }, 150);
+      rt = setTimeout(() => { sizeFx(); layoutRoute(); layoutFuture();if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; remeasure(); } }, 150);
     });
     sizeFx();
     document.fonts?.ready.then(() => { layoutRoute(); remeasure(); });
