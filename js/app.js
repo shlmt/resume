@@ -197,9 +197,12 @@
     const list = [{ root: true, k: "root", lane: 0, label: "Hello, World", year: "∅" },
       ...[...C.route].reverse().map((c, i) => ({ k: N - 1 - i, lane: LANE_OF[c.line] ?? 0, head: !!c.head, label: t(c.short) || t(c.org) || t(c.title), year: c.year === "now" ? ui("route.now") : String(c.year) }))];
     const n = list.length;
-    const W = 1200, H = 330, pad = 80, yM = 165, OFF = 78;
+    const W = 1200, H = 330, yM = 165, OFF = 78;
     const rtl = lang === "he";
-    const X = (i) => { const x = pad + (i * (W - 2 * pad)) / Math.max(1, n - 1); return rtl ? W - x : x; };
+    // the first station hugs the start edge; in Hebrew its label hangs toward that edge, so it needs more room
+    const padStart = rtl ? 102 : 18, padEnd = 80;
+    const X = (i) => { const x = padStart + (i * (W - padStart - padEnd)) / Math.max(1, n - 1); return rtl ? W - x : x; };
+    svg.setAttribute("preserveAspectRatio", rtl ? "xMaxYMid meet" : "xMinYMid meet");
     const yOf = new Array(n).fill(yM);
     const runs = [];
     for (let i = 0, k = 0; i < n; ) {
