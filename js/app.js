@@ -519,9 +519,10 @@ $ git merge --no-ff ✨</pre></div>`;
     $("#moreList").innerHTML = C.projects.more.map((m) => `<li>
       <span class="m-name">${esc(m.name)}</span>
       <span class="m-desc">${rich(t(m.desc))}<small class="chips">${m.stack.map((s) => `<bdi>${esc(s)}</bdi>`).join("")}</small></span>
-      <span class="m-links">${m.demo ? `<a class="btn-s primary" href="${esc(m.demo)}" target="_blank" rel="noopener">${esc(ui("projects.demo"))}</a>` : ""}${m.code ? `<a class="btn-s" href="${esc(m.code)}" target="_blank" rel="noopener">${esc(ui("projects.code"))}</a>` : ""}</span>
+      <span class="m-links">${m.demo ? `<a class="btn-s primary" href="${esc(m.demo)}" target="_blank" rel="noopener">${esc(ui("projects.demo"))}</a>` : ""}${m.video ? `<button class="btn-s primary" type="button" data-video="${esc(m.video)}">${esc(ui("projects.video"))}</button>` : ""}${m.code ? `<a class="btn-s" href="${esc(m.code)}" target="_blank" rel="noopener">${esc(ui("projects.code"))}</a>` : ""}</span>
     </li>`).join("");
     $$("#moreList a").forEach((a) => a.addEventListener("click", () => unlock("curious")));
+    $$("#moreList [data-video]").forEach((b) => b.addEventListener("click", () => openVideo(b.dataset.video)));
     $("#allRepos").href = C.links.github + "?tab=repositories";
   }
 
