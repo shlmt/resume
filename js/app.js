@@ -304,16 +304,6 @@
       b.textContent = ui(open ? "route.less" : "route.more");
       requestAnimationFrame(layoutRoute);
     }));
-    applyRouteFilter();
-  }
-  let routeFilter = "all";
-  function applyRouteFilter() {
-    $("#timeline").dataset.filter = routeFilter;
-    $$("#routeFilter button").forEach((b) => b.classList.toggle("on", b.dataset.f === routeFilter));
-    $$(".stop").forEach((s) => s.classList.toggle("faded", routeFilter !== "all" && s.dataset.side !== routeFilter));
-    $$(".tl-head").forEach((h) => h.classList.toggle("faded", routeFilter !== "all" && h.dataset.side !== routeFilter));
-    // phone: a year with nothing left in the chosen filter disappears with its tag
-    $$(".yr[data-year]").forEach((y) => y.classList.toggle("empty", routeFilter !== "all" && !y.querySelector(`.yr-col[data-side="${routeFilter}"] .stop`)));
     requestAnimationFrame(layoutRoute);
   }
 
@@ -336,10 +326,10 @@
       const left = r.left - tr.left, right = r.right - tr.left;
       const edge = Math.abs(left - sx) < Math.abs(right - sx) ? left : right;
       const c = C.route[+s.dataset.i];
-      return { y, edge, color: LINE[c.line], faded: s.classList.contains("faded") };
+      return { y, edge, color: LINE[c.line] };
     });
     const conn = (colored) => items.map((it) =>
-      `<path class="cn-line" d="M ${sx} ${it.y} H ${it.edge}" style="stroke:${colored && !it.faded ? it.color : "rgba(20,18,15,.13)"}"/>`).join("");
+      `<path class="cn-line" d="M ${sx} ${it.y} H ${it.edge}" style="stroke:${colored ? it.color : "rgba(20,18,15,.13)"}"/>`).join("");
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.innerHTML = `<defs><clipPath id="tlClip"><rect id="tlClipRect" x="-20" y="0" width="${W + 40}" height="0"/></clipPath></defs>
       <path class="sp-line sp-dim" d="M ${sx} ${y0} V ${y1}"/>${conn(false)}
@@ -1049,7 +1039,7 @@ ${P("}")}`;
     function stop() { running = false; gsap.ticker.remove(tick); }
 
     ScrollTrigger.create({
-      trigger: "#projects", start: "top 70%", end: "bottom 30%",
+      trigger: ".more-title", start: "top 70%", endTrigger: "#projects", end: "bottom 30%",
       onUpdate: (self) => {
         const q = clamp(Math.min(self.progress, 1 - self.progress) / 0.22, 0, 1);
         goal = 0.5 - 0.5 * Math.cos(Math.PI * q);          // sine in/out on the way in and out
@@ -1155,7 +1145,6 @@ ${P("}")}`;
 
   function bindGlobal() {
     $$("#lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
-    $$("#routeFilter button").forEach((b) => b.addEventListener("click", () => { routeFilter = b.dataset.f; applyRouteFilter(); }));
     $("#achvBtn").onclick = () => ($("#achvPanel").hidden = false);
     $("#achvPanel").onclick = () => ($("#achvPanel").hidden = true);
     $("#lbClose").onclick = closeVideo;

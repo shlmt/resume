@@ -205,7 +205,6 @@ html[dir="rtl"] .sec-head p { letter-spacing: 0; line-height: 1.1; }
 .seg button { border: 0; background: none; padding: 8px 16px; font-size: 14px; font-weight: 600; white-space: nowrap; min-height: 38px; }
 .seg button + button { border-inline-start: 1.5px solid var(--ink); }
 .seg button.on { background: var(--ink); color: var(--paper); }
-#routeFilter { margin: 0 0 8px; }
 
 #timeline { position: relative; margin-top: 26px; --axis: 112px; }
 .tl-heads { display: grid; grid-template-columns: 1fr var(--axis) 1fr; position: relative; z-index: 1; }
@@ -249,8 +248,6 @@ html[dir="rtl"] .sec-head p { letter-spacing: 0; line-height: 1.1; }
 .stop-tags { margin: 12px 0 0; font: 12.5px/1.6 var(--mono); color: var(--muted); gap: 5px 6px; }
 .stop-tags bdi { padding: 0 6px; border: 0; border-radius: 3px; background: rgba(20,18,15,.055); font: inherit; }
 .more-btn { display: none; }
-.stop.faded { opacity: .28; filter: grayscale(1); }
-.tl-head.faded { opacity: .3; }
 
 .sp-dim { stroke: rgba(20,18,15,.13); }
 .sp-line { fill: none; stroke-width: 8; stroke-linecap: round; }
@@ -470,9 +467,7 @@ body.glitch main { animation: glitch .25s steps(2) 6; }
   .about-file { padding: 0 20px 20px; }
   #aboutText { font-size: 1.06em; }
 
-  /* route: one spine on the start edge; the filter sticks under the bar */
-  #routeFilter { position: sticky; top: 74px; z-index: 5; display: flex; width: 100%; margin-bottom: 18px; background: var(--paper); }
-  #routeFilter button { flex: 1; min-height: 46px; padding: 0 8px; }
+  /* route: one spine on the start edge */
   #timeline { --axis: 50px; margin-top: 18px; }
   .tl-heads { display: none; }
   .yr { grid-template-columns: var(--axis) minmax(0, 1fr); padding-top: 22px; row-gap: 16px; }
@@ -483,7 +478,6 @@ body.glitch main { animation: glitch .25s steps(2) 6; }
   .yr.root { justify-items: start; padding-inline-start: 4px; }
   .root-stop { max-width: 88%; transform-origin: top right; }
   html[dir="ltr"] .root-stop { transform-origin: top left; }
-  #timeline[data-filter="work"] .stop.faded, #timeline[data-filter="learn"] .stop.faded { display: none; }
   .yr-col[data-side] .stop { border-inline-end: 1.5px solid var(--ink); border-inline-start: 6px solid var(--c); padding: 14px 14px 12px; }
   .stop::before { content: attr(data-label); display: inline-block; margin-bottom: 6px; font: 600 11px var(--sans); color: var(--c); letter-spacing: .02em; }
   .stop h3 { font-size: 18px; }
@@ -565,4 +559,3 @@ body.glitch main { animation: glitch .25s steps(2) 6; }
 
 /* spacing fixes */
 .toast { padding-inline-end: 62px; }
-@media (max-width: 820px) { .yr.empty { display: none; } }
